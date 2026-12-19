@@ -69,7 +69,31 @@ if (root) {
 
 /* contact page: opens the visitor's email app */
 const cf = $('contactForm');
-if (cf) cf.addEventListener('submit', (e) => { e.preventDefault(); const v = (n) => cf.elements[n].value.trim(); location.href = 'mailto:' + cf.dataset.to + '?subject=' + encodeURIComponent('[TypeRush] ' + v('subject')) + '&body=' + encodeURIComponent(v('message') + '\n\n' + v('name')); $('sent').textContent = 'Your email app should open now. If it does not, write to ' + cf.dataset.to + '.'; });
+if (cf) cf.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const button = cf.querySelector('button[type="submit"]'), status = $('sent');
+  if (button.disabled) return;
+  const field = n => cf.elements[n].value.trim();
+  const name = field('name'), subject = field('subject'), message = field('message');
+  if (!name || !subject || !message) { status.textContent = 'Please fill in all three fields.'; return; }
+  button.disabled = true;
+  status.textContent = 'Preparing your email draft…';
+  try {
+    const reply = await fetch('/api/contact', { cache:'no-store', headers:{Accept:'application/json'} });
+    if (!reply.ok) throw new Error('Contact unavailable');
+    const { recipient } = await reply.json();
+    if (!/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(recipient || '')) throw new Error('Invalid recipient');
+    const draft = 'mailto:' + recipient + '?subject=' + encodeURIComponent('[TypeRush] ' + subject)
+      + '&body=' + encodeURIComponent(message + '\n\n' + name);
+    const link = document.createElement('a');
+    link.href = draft;
+    link.textContent = 'Open your email draft';
+    status.replaceChildren(document.createTextNode('Nothing has been sent. '), link);
+    location.href = draft;
+  } catch {
+    status.textContent = 'Could not open contact right now. Your draft is still here; please try again shortly.';
+  } finally { button.disabled = false; }
+});
 })();
 
 /* animated keyboard: lights keys as you type, marks the next key on the test, shimmers when idle */

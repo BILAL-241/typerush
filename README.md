@@ -10,4 +10,4 @@ Browser-based typing practice with timed tests, daily challenges, lessons, and a
 
 Run a local static server from this directory, then open `/index.html`. Open Live results and type a wrong letter. Check that Wrong words shows You typed beside Expected without underlining the passage, then backspace and correct it. Finish a test and try the targeted practice drill. Test the Menu button on a narrow screen with Tab and Escape.
 
-This branch starts from the previous deployed static assets so it does not replace the richer live site with the older GitHub homepage. It uses the original share image as a static preview fallback and points contact enquiries to the existing live contact page. The preview is not a production release.
+This branch starts from the previous deployed static assets so it does not replace the richer live site with the older GitHub homepage. It uses the original share image as a static preview fallback and opens email drafts using the existing recipient configured in a protected production environment variable. Form contents stay in the browser until the visitor chooses to send from their email app.

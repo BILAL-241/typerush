@@ -21,7 +21,7 @@ if (f) {
     '<nav aria-label="Practice"><p class="fh">Practice</p><a href="index.html#test">Typing test</a><a href="index.html#practice">Practice mode</a><a href="lessons.html">Typing lessons</a><a href="stats.html">Your stats</a></nav>' +
     '<nav aria-label="Tests"><p class="fh">Tests</p><a href="1-minute-typing-test.html">1-minute test</a><a href="3-minute-typing-test.html">3-minute test</a><a href="5-minute-typing-test.html">5-minute test</a><a href="average-typing-speed.html">Average typing speed</a></nav>' +
     '<nav aria-label="Company"><p class="fh">Company</p><a href="blog.html">Typing guides</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy policy</a></nav>' +
-    '<div><p class="fh">Send feedback</p><p class="hint">Questions or suggestions? Use the live TypeRush contact page.</p><a href="https://typerush-liart.vercel.app/contact.html">Open contact page</a></div>' +
+    '<div><p class="fh">Send feedback</p><p class="hint">Questions or suggestions? Use the TypeRush contact page.</p><a href="contact.html#contactForm">Open contact page</a></div>' +
     '</div><div class="wrap fbottom"><p>&copy; ' + new Date().getFullYear() + ' typerush. All rights reserved.</p><p>Made for faster fingers. Press ? for shortcuts.</p></div>';
 }
 })();

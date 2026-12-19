@@ -29,7 +29,12 @@
 </div></header>
 <main id="main" class="wrap page">
 <h1>Contact us</h1><p class="hint">Found a bug or have an idea? Tell us what happened and what you expected.</p>
-<section class="card reveal"><h2>Contact TypeRush</h2><p>Use the current contact page to send feedback or ask about TypeRush.</p><a class="btn primary" href="https://typerush-liart.vercel.app/contact.html">Open the live contact page</a></section>
+<form id="contactForm" class="card reveal" style="margin-top:1rem">
+<p class="hint">This opens a draft in your email app. Nothing is sent until you choose to send it.</p>
+<label for="name">Your name</label><input class="f" id="name" name="name" required autocomplete="name">
+<label for="subject">Subject</label><input class="f" id="subject" name="subject" required>
+<label for="message">Message</label><textarea class="f" id="message" name="message" required></textarea>
+<p class="actions"><button class="primary" type="submit">Open email draft</button></p><p id="sent" class="hint" role="status"></p></form>
 <section class="card prose reveal"><h2>Before you write</h2><p>Tell us which browser and device you use, which mode you were in (Timed, Practice, Daily, Words, Code, Quotes or Custom), and what you expected to happen. Screenshots help, and you can attach them in your email app once the message opens.</p><p>We read every message, and your feedback decides which typing modes and features come next. For questions about how your data is handled, see the <a href="privacy.html">privacy policy</a>.</p></section>
 </main>
 <footer class="site foot"><div class="wrap">
