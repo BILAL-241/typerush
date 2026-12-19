@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-1926034605783456">
+<title>Your Typing Stats | TypeRush</title>
+<meta name="description" content="See your personal best, average WPM, accuracy, achievements and recent results on TypeRush. Stats are stored privately in your browser.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://typerush-liart.vercel.app/stats.html">
+<meta name="theme-color" content="#0f1b3d">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('typerush.theme'))||'light'}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="index.html" aria-label="TypeRush home"><span class="mark">T</span>TypeRush</a>
+<nav aria-label="Main"><a href="index.html">Typing Test</a><a href="index.html#practice">Practice</a><a href="stats.html" aria-current="page">Stats</a><a href="blog.html">Blog</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+<div class="tools"><button id="themeBtn" class="ghost" aria-pressed="false">Dark mode</button></div>
+</div></header>
+<main id="main" class="wrap page">
+<h1>Your typing stats</h1><p class="hint" style="margin-bottom:1rem">Saved in this browser only.</p><div id="statsRoot"></div>
+</main>
+<footer class="site foot"><div class="wrap">
+<p>&copy; TypeRush. Your results stay on your device.</p>
+<nav aria-label="Footer"><a href="index.html#test">Typing Test</a><a href="stats.html">Stats</a><a href="blog.html">Blog</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a></nav>
+</div></footer>
+<script src="fx.js"></script>
+</body>
+</html>

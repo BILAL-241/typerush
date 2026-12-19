@@ -1,37 +1,13 @@
-# TypeRush: Free Online Typing Speed Test
+# TypeRush
 
-A static typing test built with plain HTML, CSS and JavaScript. No backend, no dependencies, no network requests.
+Browser-based typing practice with timed tests, daily challenges, lessons, and a progress history saved on the current device.
 
-## Run it
-Open `index.html` in any modern browser (double-click it). No server needed.
+## Preview routes
 
-## Files
-- `index.html`: page structure, SEO content, FAQ
-- `style.css`: light/dark themes and responsive layout
-- `script.js`: typing engine, scoring, storage, share, sound
+- `/welcome.html`: animated introduction with a direct link to the test.
+- `/#test`: typing studio, live accuracy feedback, and whole-word error highlights.
+- `/lessons.html` and `/stats.html`: existing lessons and progress tools.
 
-## Features
-Timed test (15/30/60/120 s), Easy/Medium/Hard passages, practice mode (no countdown), daily challenge (same passage all day), personal best, last 10 results, share (Web Share API, clipboard fallback), optional sounds (off by default), saved dark mode, clear history. Paste and drop are blocked.
+Run a local static server from this directory, then open `/index.html`. Type a wrong letter, check that an entire word is underlined, then backspace and correct it. Finish a test and try the targeted practice drill. Test the Menu button on a narrow screen with Tab and Escape.
 
-## Scoring
-- A word is 5 characters, spaces included.
-- Net WPM = (characters typed / 5 - uncorrected errors) / minutes, never below 0.
-- Accuracy = correct characters / characters typed.
-- Personal best counts timed and daily tests only. Practice results appear in recent results.
-
-## Shortcut
-`Esc` restarts the current test (same passage). **New passage** loads a different one.
-
-## Saved data
-Stored in `localStorage` under `typerush.theme`, `typerush.sound`, `typerush.best`, `typerush.history`. "Clear history" removes the results and personal best.
-
-## Manual test checklist
-1. Timer stays at full time until the first keystroke, then counts down.
-2. Try 15, 30, 60 and 120 s; each ends at 0:00 and locks input.
-3. Type a wrong letter: it turns red, Errors rises, accuracy drops. Backspace and fix it: both recover.
-4. Press `Esc` mid-test: all stats, timer and text reset.
-5. Finish a test, refresh: personal best and recent results remain. Clear history empties them.
-6. Toggle dark mode, refresh: theme persists.
-7. Try pasting into the test: nothing happens.
-8. Finish the whole passage early: the test ends with a valid result.
-9. Resize to phone width: layout stays usable; tap the text to type.
+This branch starts from the previous deployed static assets so it does not replace the richer live site with the older GitHub homepage. It uses the original share image as a static preview fallback and points contact enquiries to the existing live contact page. The preview is not a production release.

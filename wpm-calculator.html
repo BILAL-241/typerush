@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-1926034605783456">
+<title>WPM Calculator: Typing Speed Calculator | TypeRush</title>
+<meta name="description" content="Free WPM calculator. Enter characters typed, time and errors to get your net words per minute and accuracy instantly.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://typerush-liart.vercel.app/wpm-calculator.html">
+<meta name="theme-color" content="#0f1b3d">
+<meta property="og:type" content="website"><meta property="og:site_name" content="TypeRush"><meta property="og:title" content="WPM Calculator: Typing Speed Calculator"><meta property="og:description" content="Enter characters typed, time and errors to get your net words per minute and accuracy."><meta property="og:url" content="https://typerush-liart.vercel.app/wpm-calculator.html"><meta property="og:image" content="https://typerush-liart.vercel.app/api/og"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('typerush.theme'))||'light'}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://typerush-liart.vercel.app/"},{"@type":"ListItem","position":2,"name":"WPM calculator","item":"https://typerush-liart.vercel.app/wpm-calculator.html"}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1926034605783456" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="index.html" aria-label="TypeRush home"><span class="mark">T</span>TypeRush</a>
+<nav aria-label="Main"><a href="index.html">Typing Test</a><a href="index.html#practice">Practice</a><a href="stats.html">Stats</a><a href="blog.html">Blog</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+<div class="tools"><button id="themeBtn" class="ghost" aria-pressed="false">Dark mode</button></div>
+</div></header>
+<main id="main" class="wrap page">
+<h1>WPM calculator</h1>
+<section class="card prose reveal">
+<p>Work out your typing speed from a passage you timed yourself, or from a test taken somewhere else. Enter how many characters you typed (spaces count), how many seconds it took, and how many mistakes were left uncorrected.</p>
+<form id="calc" class="card" style="box-shadow:none">
+<label for="chars">Characters typed, including spaces</label><input class="f" id="chars" name="chars" type="number" min="1" step="any" required>
+<label for="secs">Time taken in seconds</label><input class="f" id="secs" name="secs" type="number" min="1" step="any" required>
+<label for="errs">Uncorrected errors</label><input class="f" id="errs" name="errs" type="number" min="0" step="1" value="0">
+<p class="actions"><button class="primary" type="submit">Calculate WPM</button></p>
+<p id="out" class="msg" role="status"></p>
+</form>
+<h2>The formula</h2>
+<p>A word is five characters. <strong>Gross WPM</strong> is characters typed divided by five, divided by minutes. <strong>Net WPM</strong> subtracts uncorrected errors per minute from the gross figure. Accuracy is the share of characters that were correct. These are the same rules the TypeRush typing test uses.</p>
+<p>Example: 300 characters in 60 seconds with 3 errors is 60 gross WPM, 57 net WPM and 99% accuracy.</p>
+<p><a class="btn primary" href="index.html?mode=timed&amp;dur=60#test">Measure it with a real test</a></p>
+</section>
+<section class="card prose reveal"><h2>Related</h2><p>See where your number sits on the <a href="average-typing-speed.html">average typing speed</a> table, or learn <a href="how-to-type-faster.html">how to type faster</a>.</p></section>
+</main>
+<footer class="site foot"><div class="wrap">
+<p>&copy; TypeRush. Your results stay on your device.</p>
+<nav aria-label="Footer"><a href="index.html#test">Typing Test</a><a href="stats.html">Stats</a><a href="blog.html">Blog</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a></nav>
+</div></footer>
+<script src="fx.js"></script>
+<script>
+(() => {
+const f = document.getElementById('calc'), out = document.getElementById('out');
+f.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const c = +f.elements.chars.value, s = +f.elements.secs.value, er = Math.max(0, +f.elements.errs.value || 0);
+  if (!(c > 0 && s > 0)) { out.textContent = 'Enter the characters typed and the time in seconds.'; return; }
+  const min = s / 60, gross = c / 5 / min, net = Math.max(0, gross - er / min), acc = Math.max(0, Math.min(100, (c - er) / c * 100));
+  out.innerHTML = '<strong>' + net.toFixed(1) + ' net WPM</strong> (' + gross.toFixed(1) + ' gross WPM) with ' + acc.toFixed(1) + '% accuracy.';
+});
+})();
+</script>
+</body>
+</html>

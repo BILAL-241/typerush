@@ -91,7 +91,45 @@ const DAILY = [
   "If you leave at 7:30, you'll miss the traffic. Otherwise, bring a book, because the highway is usually slow on Fridays.",
   "Photosynthesis converts sunlight, water, and carbon dioxide into glucose and oxygen; consequently, forests influence both the climate and the atmosphere's chemical balance."
 ];
-const MODES = { timed: 'Timed', practice: 'Practice', daily: 'Daily challenge' };
+
+/* Extra modes: common words, code lines and proverbs (all timed, chained until the clock runs out) */
+const WORDS = 'the of and to in is you that it he was for on are as with his they at be this from have or by one had not but what all were when we there can an your which their said if do will each about how up out them then she many some so these would other into has more her two like him see time could no make than first been its who now people my made over did down only way find use may water long little very after words called just where most know get through back much before go good new write our me man too any day same right look think also around another came come work three word must because does part even place well such here take why help put different away again off went old number great tell men say small every found still between name should home big give air line set own under read last never us left end along while might next sound below saw something thought both few those always looked show large often together asked house world going want school important until form food keep children feet land side without boy once animal life enough took sometimes four head above kind began almost live page got earth need far hand high year mother light country father let night picture being study second soon story since white ever paper hard near sentence better best across during today however sure knew try told young sun thing whole hear example heard several change answer room sea against top turned learn point city play toward five using himself usually'.split(' ');
+const CODE = [
+  'const sum = (a, b) => a + b;',
+  'for (let i = 0; i < 10; i++) { console.log(i); }',
+  'if (user && user.active) { return user.name; }',
+  'const doubled = list.filter((x) => x > 0).map((x) => x * 2);',
+  'function greet(name) { return "Hello, " + name + "!"; }',
+  'let total = 0; for (const n of nums) total += n;',
+  'const data = await fetch(url).then((r) => r.json());',
+  'while (queue.length) { const job = queue.shift(); run(job); }',
+  'document.querySelector(".btn").addEventListener("click", save);',
+  'const user = { id: 1, name: "Sam", tags: ["a", "b"] };',
+  'export default function App() { return <main>{title}</main>; }',
+  'try { parse(text); } catch (err) { console.error(err.message); }'
+];
+const QUOTES = [
+  'A journey of a thousand miles begins with a single step.',
+  'The early bird catches the worm.',
+  'Actions speak louder than words.',
+  'Fortune favours the bold.',
+  'Where there is a will, there is a way.',
+  'Slow and steady wins the race.',
+  'Do not count your chickens before they hatch.',
+  'A rolling stone gathers no moss.',
+  'Better late than never.',
+  'Knowledge is power.',
+  'Rome was not built in a day.',
+  'Every cloud has a silver lining.',
+  'Well begun is half done.',
+  'The pen is mightier than the sword.',
+  'All that glitters is not gold.',
+  'Look before you leap.',
+  'Many hands make light work.',
+  'Practice makes perfect.'
+];
+const MODES = { timed: 'Timed', practice: 'Practice', daily: 'Daily challenge', words: 'Words', code: 'Code', quotes: 'Quotes', custom: 'Custom text', drill: 'Focus drill' };
+const OWN = ['words', 'code', 'quotes', 'custom'];   // modes that ignore the difficulty setting
 
 /* ---------- localStorage wrapper (stays safe if storage is blocked) ---------- */
 const store = {
@@ -101,8 +139,10 @@ const store = {
 };
 
 /* ---------- State ---------- */
-const S = { mode: 'timed', diff: 'medium', dur: 60, text: '', status: 'idle', start: 0, elapsed: 0, timer: 0, prevLen: 0, chars: [], last: null };
+const S = { mode: 'timed', diff: 'medium', dur: 60, text: '', custom: '', status: 'idle', start: 0, elapsed: 0, timer: 0, previous: '', chars: [], offsets: [], charWords: [], spanAt: [], last: null, coach: null, drillKeys: [] };
 const input = $('typingInput'), view = $('passage');
+const untimed = () => S.mode === 'practice' || S.mode === 'drill';
+const scrollBehavior = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 let soundOn = false, audio = null;
 
 const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -130,6 +170,77 @@ function randomParagraph(diff) {
   const [lo, hi] = SENT_RANGE[diff];
   return makeParagraph(diff, lo + Math.floor(Math.random() * (hi - lo + 1)));
 }
+// Chains random items from a bank (never the same item twice in a row) until the text is long enough
+function chain(bank, minLen) {
+  const out = []; let len = 0, last = '';
+  while (len < minLen) { let x; do { x = bank[Math.floor(Math.random() * bank.length)]; } while (x === last); last = x; out.push(x); len += x.length + 1; }
+  return out.join(' ');
+}
+
+/* ---------- Coaching: per-run data only; never saved or sent ---------- */
+const coachKey = (ch) => ch.toLowerCase();
+const displayKey = (key) => key === ' ' ? 'Space' : /^[a-z]$/.test(key) ? key.toUpperCase() : key;
+const drillBank = [...new Set([...Object.values(SENTENCES).flat(), ...DAILY, ...WORDS, ...CODE, ...QUOTES].join(' ').split(/\s+/))]
+  .filter(word => word.length > 1);
+const newCoach = () => ({ attempts: 0, misses: 0, corrected: 0, keys: new Map(), pending: new Map() });
+
+function recordAttempts(oldText, text) {
+  let start = 0;
+  while (start < oldText.length && start < text.length && oldText[start] === text[start]) start++;
+  // The typing control is append/delete-at-end. Do not count removed characters
+  // as attempts; a retyped expected character can resolve multiple wrong tries.
+  const c = S.coach;
+  for (let i = start; i < text.length; i++) {
+    const key = coachKey(S.text[i]);
+    const tally = c.keys.get(key) || { attempts: 0, misses: 0 };
+    tally.attempts++;
+    c.attempts++;
+    if (text[i] !== S.text[i]) {
+      tally.misses++;
+      c.misses++;
+      c.pending.set(i, (c.pending.get(i) || 0) + 1);
+    } else if (c.pending.has(i)) {
+      c.corrected += c.pending.get(i);
+      c.pending.delete(i);
+    }
+    c.keys.set(key, tally);
+  }
+  return start;
+}
+function weakKeys() {
+  return [...S.coach.keys.entries()].filter(([key, tally]) => tally.misses > 0 && /^[\x20-\x7e]$/.test(key))
+    .sort(([ak, a], [bk, b]) => b.misses - a.misses || b.misses / b.attempts - a.misses / a.attempts || ak.localeCompare(bk))
+    .slice(0, 3).map(([key]) => key);
+}
+function drillParagraph() {
+  const keys = S.drillKeys.length ? S.drillKeys : ['a', 'e', 't'];
+  const pools = keys.map(key => key === ' ' ? drillBank.filter(w => /^[a-z]{2,5}$/i.test(w))
+    : drillBank.filter(w => w.toLowerCase().includes(key)));
+  const out = [];
+  for (let i = 0; i < 24; i++) {
+    const key = keys[i % keys.length], pool = pools[i % keys.length];
+    const choices = pool.filter(word => word !== out[out.length - 1]);
+    const candidates = choices.length ? choices : pool;
+    out.push(candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : key);
+  }
+  return out.join(' ');
+}
+
+function renderCoaching() {
+  const c = S.coach, ranked = weakKeys(), note = $('accuracyNote'), drill = $('weakDrillBtn');
+  if (note) {
+    note.hidden = c.attempts === 0;
+    const score = c.attempts ? Math.round(100 * (c.attempts - c.misses) / c.attempts) : 0;
+    const allMisses = c.misses === 1 ? 'missed keystroke' : 'missed keystrokes';
+    note.textContent = c.attempts ? 'Keystroke accuracy: ' + score + '%. '
+      + (c.misses ? c.corrected + ' of ' + c.misses + ' ' + allMisses + ' corrected.' : 'No missed keys in this run.') : '';
+  }
+  if (drill) {
+    drill.hidden = !ranked.length;
+    if (ranked.length) drill.setAttribute('aria-label', 'Practise the keys missed this run: ' + ranked.map(displayKey).join(', '));
+    else drill.removeAttribute('aria-label');
+  }
+}
 
 /* ---------- Passage selection ---------- */
 function buildText() {
@@ -138,7 +249,12 @@ function buildText() {
     const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
     return DAILY[day % DAILY.length];
   }
+  if (S.mode === 'drill') return drillParagraph();
   if (S.mode === 'practice') return randomParagraph(S.diff);
+  if (S.mode === 'words') return chain(WORDS, S.dur * 14);
+  if (S.mode === 'code') return chain(CODE, S.dur * 14);
+  if (S.mode === 'quotes') return chain(QUOTES, S.dur * 14);
+  if (S.mode === 'custom') return S.custom || 'Paste your own text in the box above, then press Use this text.';
   // Timed: chain random paragraphs so even very fast typists cannot run out of text
   const out = []; let len = 0;
   while (len < S.dur * 14) { const p = randomParagraph(S.diff); out.push(p); len += p.length + 1; }
@@ -147,13 +263,23 @@ function buildText() {
 
 /* ---------- Rendering ---------- */
 function render() {
-  view.textContent = ''; S.chars = [];
-  const words = S.text.split(' ');
+  view.textContent = ''; S.chars = []; S.offsets = []; S.charWords = []; S.spanAt = [];
+  const words = S.text.split(' '); let offset = 0;
+  function put(ch, parent, owner) {
+    const span = document.createElement('span'), index = S.chars.length;
+    span.textContent = ch;
+    parent.append(span);
+    S.chars.push(span); S.offsets.push(offset); S.charWords.push(owner);
+    for (let j = 0; j < ch.length; j++) S.spanAt[offset++] = index;
+  }
   words.forEach((w, i) => {
-    const word = document.createElement('span'); word.className = 'word';
-    for (const ch of w) { const s = document.createElement('span'); s.textContent = ch; word.append(s); S.chars.push(s); }
-    view.append(word);
-    if (i < words.length - 1) { const sp = document.createElement('span'); sp.textContent = ' '; view.append(sp); S.chars.push(sp); }
+    const node = document.createElement('span'); node.className = 'word';
+    const entry = { node, start: offset, end: 0 };
+    for (const ch of w) put(ch, node, entry);
+    view.append(node);
+    // If a letter is typed where a space belongs, mark the word that ran long.
+    if (i < words.length - 1) put(' ', view, entry);
+    entry.end = offset;
   });
 }
 
@@ -165,44 +291,86 @@ function stats() {
   return { typed, correct, bad, wpm, acc: typed ? Math.round(correct / typed * 100) : 100 };
 }
 
-function updateChars() {
-  const v = input.value, n = v.length;
-  S.chars.forEach((s, i) => {
-    let c = i >= n ? '' : (v[i] === S.text[i] ? 'ok' : 'bad');
-    if (i === n) c = 'cur';
-    if (s.className !== c) s.className = c;
-  });
-  const cur = S.chars[Math.min(n, S.chars.length - 1)];
+function updateChars(start = 0, oldLength = 0) {
+  const v = input.value, n = v.length, spanCount = S.chars.length;
+  const first = S.spanAt[start] ?? spanCount;
+  const stop = (S.spanAt[Math.max(n, oldLength)] ?? (spanCount - 1)) + 1;
+  const touched = new Set();
+  for (let i = first; i < stop; i++) {
+    const node = S.chars[i], offset = S.offsets[i], expected = node.textContent;
+    const actual = v.slice(offset, offset + expected.length);
+    let state = offset >= n ? '' : (actual === expected ? 'ok' : 'bad');
+    if (offset === n) state = 'cur';
+    if (node.className !== state) node.className = state;
+    // A CSS overlay may show the actual glyph, but never change the expected
+    // textContent used for live heatmap tracking, ghost and final review.
+    if (state === 'bad' && /^[\x20-\x7e]$/.test(actual)) {
+      const glyph = actual === ' ' ? '·' : actual;
+      if (node.dataset.missGlyph !== glyph) node.dataset.missGlyph = glyph;
+    } else if (node.dataset.missGlyph !== undefined) delete node.dataset.missGlyph;
+    touched.add(S.charWords[i]);
+  }
+  for (const word of touched) {
+    let wrong = false;
+    for (let i = word.start; i < Math.min(word.end, n); i++) {
+      if (v[i] !== S.text[i]) { wrong = true; break; }
+    }
+    word.node.classList.toggle('word-miss', wrong);
+  }
+  const cur = S.chars[S.spanAt[n] ?? (spanCount - 1)];
+  if (!cur) return;
   const lh = parseFloat(getComputedStyle(view).lineHeight) || 44;
   view.scrollTop = Math.max(0, cur.offsetTop - lh);        // keep the current line in the middle row
 }
 
+function paintQuality() {
+  const rating = $('typingQuality'), summary = $('typingQualitySummary'), c = S.coach;
+  if ((!rating && !summary) || !c) return;
+  const correct = c.attempts - c.misses, accuracy = c.attempts ? Math.round(100 * correct / c.attempts) : null;
+  const grade = accuracy === null ? 'Ready' : accuracy >= 98 ? 'Excellent' : accuracy >= 90 ? 'Steady' : 'Slow down';
+  const tally = accuracy === null ? 'Start typing to see your accuracy.'
+    : accuracy + '% accuracy · ' + correct + ' of ' + c.attempts + ' attempts correct';
+  if (rating && rating.textContent !== grade) {
+    rating.textContent = grade;
+    rating.dataset.level = accuracy === null ? 'ready' : accuracy >= 98 ? 'excellent' : accuracy >= 90 ? 'steady' : 'needs-work';
+  }
+  if (summary && summary.textContent !== tally) summary.textContent = tally;
+}
+
 function paint() {
   const s = stats(); let t, p;
-  if (S.mode === 'practice') { t = Math.floor(S.elapsed); p = s.typed / S.text.length; }
+  if (untimed()) { t = Math.floor(S.elapsed); p = s.typed / S.text.length; }
   else { t = S.status === 'idle' ? S.dur : Math.max(0, Math.ceil(S.dur - S.elapsed)); p = S.status === 'idle' ? 0 : Math.min(1, S.elapsed / S.dur); }
   $('wpm').textContent = s.wpm; $('acc').textContent = s.acc + '%'; $('err').textContent = s.bad; $('time').textContent = fmt(t);
   $('bar').style.width = (p * 100) + '%'; $('bar').parentElement.setAttribute('aria-valuenow', Math.round(p * 100));
+  paintQuality();
 }
 
 function syncUI() {
-  $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
-  $$('[data-dur]').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.dur === S.dur); b.disabled = S.mode === 'practice'; });
-  $$('[data-diff]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.diff === S.diff); b.disabled = S.mode === 'daily'; });
-  $('newBtn').disabled = S.mode === 'daily';
-  $('endBtn').hidden = S.mode !== 'practice';
-  $('timeLabel').textContent = S.mode === 'practice' ? 'Elapsed' : 'Time left';
+  $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (S.mode === 'drill' ? 'practice' : S.mode)));
+  $$('[data-dur]').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.dur === S.dur); b.disabled = untimed(); });
+  $$('[data-diff]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.diff === S.diff); b.disabled = S.mode === 'daily' || S.mode === 'drill' || OWN.includes(S.mode); });
+  $('newBtn').disabled = S.mode === 'daily' || S.mode === 'custom';
+  $('endBtn').hidden = !untimed();
+  $('timeLabel').textContent = untimed() ? 'Elapsed' : 'Time left';
+  const status = $('drillStatus');
+  if (status) {
+    status.hidden = S.mode !== 'drill';
+    status.textContent = S.mode === 'drill' ? 'Untimed focus drill · ' + S.drillKeys.map(displayKey).join(' · ') + ' · Does not set a personal best' : '';
+  }
+  const cb = $('customBox'); if (cb) cb.hidden = S.mode !== 'custom';
   const best = store.get('best', 0); $('best').textContent = best || '\u2013';
 }
 
 /* ---------- Test lifecycle ---------- */
-function reset(newText) {
+function reset(newText, focus = true) {
   clearInterval(S.timer);
-  S.status = 'idle'; S.elapsed = 0; S.prevLen = 0; S.last = null;
+  S.status = 'idle'; S.elapsed = 0; S.previous = ''; S.last = null; S.coach = newCoach();
   if (newText || !S.text) S.text = buildText();
   input.value = ''; input.readOnly = false; input.maxLength = S.text.length;
   $('results').hidden = true;
-  render(); updateChars(); paint(); input.focus({ preventScroll: true });
+  render(); updateChars(); paint();
+  if (focus) input.focus({ preventScroll: true });
 }
 
 function begin() {
@@ -212,7 +380,7 @@ function begin() {
 
 function tick() {
   S.elapsed = (performance.now() - S.start) / 1000;
-  if (S.mode !== 'practice' && S.elapsed >= S.dur) return finish(true);
+  if (!untimed() && S.elapsed >= S.dur) return finish(true);
   paint();
 }
 
@@ -221,19 +389,29 @@ function finish(timeUp) {
   clearInterval(S.timer);
   S.elapsed = timeUp ? S.dur : (performance.now() - S.start) / 1000;
   S.status = 'done'; input.readOnly = true;
-  updateChars(); paint(); showResults();
+  updateChars(input.value.length); paint(); showResults();
 }
 
-input.addEventListener('input', () => {
-  if (S.status === 'done') return;
+function handleInput(event) {
+  if (S.status === 'done' || event?.isComposing) return;
+  if (S.status === 'running') {
+    S.elapsed = (performance.now() - S.start) / 1000;
+    if (!untimed() && S.elapsed >= S.dur) {
+      input.value = S.previous;
+      return finish(true);
+    }
+  }
   if (input.value.length > S.text.length) input.value = input.value.slice(0, S.text.length);
-  const n = input.value.length;
-  if (S.status === 'idle' && n > 0) begin();           // timer starts on first keystroke only
-  if (n > S.prevLen) beep(input.value[n - 1] === S.text[n - 1]);
-  S.prevLen = n;
-  updateChars(); paint();
-  if (n >= S.text.length) finish(false);               // end of passage: finish cleanly
-});
+  const text = input.value, old = S.previous, n = text.length;
+  if (S.status === 'idle' && n > 0) begin();
+  const start = recordAttempts(old, text);
+  if (start < n) beep(text[n - 1] === S.text[n - 1]);
+  S.previous = text;
+  updateChars(start, old.length); paint();
+  if (n >= S.text.length) finish(false);
+}
+input.addEventListener('input', handleInput);
+input.addEventListener('compositionend', () => handleInput());
 
 /* Fair play and caret control: no paste/drop, no moving the caret, no Enter */
 ['paste', 'drop', 'cut'].forEach(ev => input.addEventListener(ev, e => e.preventDefault()));
@@ -244,7 +422,7 @@ input.addEventListener('mouseup', () => input.setSelectionRange(input.value.leng
 /* ---------- Results ---------- */
 function showResults() {
   const s = stats(), prevBest = store.get('best', 0);
-  const isBest = S.mode !== 'practice' && s.wpm > prevBest;
+  const isBest = !untimed() && S.mode !== 'custom' && s.wpm > prevBest;   // custom text is not comparable, so it never sets a record
   if (isBest) store.set('best', s.wpm);
   const best = Math.max(prevBest, isBest ? s.wpm : 0);
   if (s.typed > 0) {
@@ -267,10 +445,11 @@ function showResults() {
   $('vizOk').style.width = okPct + '%'; $('vizBad').style.width = (s.typed ? 100 - okPct : 0) + '%';
   $('vizOkTxt').textContent = s.correct + ' correct, ' + s.bad + ' incorrect';
   $('vizBest').style.width = (best ? Math.min(100, s.wpm / best * 100) : 0) + '%';
-  $('vizBestTxt').textContent = best ? 'This run: ' + s.wpm + ' WPM. Personal best: ' + best + ' WPM.' : 'No personal best yet (practice mode does not count).';
+  $('vizBestTxt').textContent = best ? 'This run: ' + s.wpm + ' WPM. Personal best: ' + best + ' WPM.' : 'No personal best yet (practice, drills and custom text do not count).';
   $('shareMsg').textContent = '';
+  renderCoaching();
   $('results').hidden = false; $('results').focus({ preventScroll: true });
-  $('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  $('results').scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
   syncUI(); renderHistory();
 }
 
@@ -320,7 +499,15 @@ $('restartBtn').addEventListener('click', () => reset(false));
 $('againBtn').addEventListener('click', () => reset(true));   // fresh random text each new attempt
 $('newBtn').addEventListener('click', () => reset(true));
 $('endBtn').addEventListener('click', () => { if (S.status === 'running') finish(false); });
-$('startPractice').addEventListener('click', () => { S.mode = 'practice'; syncUI(); reset(true); $('test').scrollIntoView({ behavior: 'smooth' }); });
+$('weakDrillBtn')?.addEventListener('click', () => {
+  if (S.status !== 'done') return;
+  const keys = weakKeys();
+  if (!keys.length) return;
+  S.mode = 'drill';
+  S.drillKeys = keys;
+  syncUI(); reset(true); $('test').scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
+});
+$('startPractice').addEventListener('click', () => { S.mode = 'practice'; syncUI(); reset(true); $('test').scrollIntoView({ behavior: scrollBehavior() }); });
 $('clearBtn').addEventListener('click', () => {
   if (!confirm('Erase all saved results and your personal best?')) return;
   store.del('history'); store.del('best'); syncUI(); renderHistory();
@@ -351,7 +538,29 @@ function beep(ok) {                                     // subtle tick for corre
 }
 
 /* ---------- Init ---------- */
+// Add the extra mode buttons next to Timed / Practice / Daily, plus the custom text box, and keep the hero stat in step
+const modeGroup = document.querySelector('[aria-label="Test mode"]');
+if (modeGroup) {
+  modeGroup.style.flexWrap = 'wrap';
+  [['words', 'Words'], ['code', 'Code'], ['quotes', 'Quotes'], ['custom', 'Custom']].forEach(([m, l]) => {
+    const b = document.createElement('button'); b.dataset.mode = m; b.textContent = l; modeGroup.append(b);
+  });
+}
+const pw = document.querySelector('.passage-wrap');
+if (pw) {
+  const cb = document.createElement('div'); cb.id = 'customBox'; cb.hidden = true; cb.style.marginBottom = '.9rem';
+  cb.innerHTML = '<label for="customText" class="hint" style="display:block;margin-bottom:.3rem">Paste or type the text you want to practise (20 to 800 characters)</label><textarea id="customText" class="f" rows="3" maxlength="2000"></textarea><div class="actions"><button id="customGo" class="primary" type="button">Use this text</button><p id="customMsg" class="hint" role="status"></p></div>';
+  pw.before(cb);
+  S.custom = store.get('custom', ''); $('customText').value = S.custom;
+  $('customGo').addEventListener('click', () => {
+    const t = $('customText').value.replace(/\s+/g, ' ').trim().slice(0, 800);
+    if (t.length < 20) { $('customMsg').textContent = 'Please enter at least 20 characters.'; return; }
+    $('customMsg').textContent = ''; S.custom = t; store.set('custom', t); reset(true);
+  });
+}
+const modeStat = document.querySelectorAll('.strip b')[2];
+if (modeStat) modeStat.dataset.count = '7';
 setTheme(store.get('theme', 'light'));
 setSound(store.get('sound', false) === true);
-syncUI(); renderHistory(); reset(true);
+syncUI(); renderHistory(); reset(true, window.matchMedia?.('(pointer: fine)').matches === true);
 })();

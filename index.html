@@ -2,41 +2,68 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="google-adsense-account" content="ca-pub-1926034605783456">
-<title>Free Typing Speed Test — Check Your WPM | TypeRush</title>
-<meta name="description" content="Take a free typing speed test with 15, 30, 60 or 120 second options. Measure your words per minute and accuracy, practise without a timer and track your progress. No account needed.">
+<title>Free Typing Speed Test: Check Your WPM | TypeRush</title>
+<meta name="description" content="Take a free typing speed test. Check your WPM and accuracy from 15 seconds to 5 minutes, practise, learn touch typing and track your progress. No sign-up.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://typerush-liart.vercel.app/">
 <meta name="theme-color" content="#0f1b3d">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b4bff'/%3E%3Ctext x='16' y='23' font-size='20' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ET%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:site_name" content="TypeRush"><meta property="og:title" content="Free Typing Speed Test: Check Your WPM"><meta property="og:description" content="Take a free typing speed test. Check your WPM and accuracy from 15 seconds to 5 minutes, practise, learn touch typing and track your progress. No sign-up."><meta property="og:url" content="https://typerush-liart.vercel.app/"><meta property="og:image" content="https://typerush-liart.vercel.app/api/og"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="TypeRush typing speed test"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
-<script>/* apply saved theme before first paint */try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('typerush.theme'))||'light'}catch(e){}</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1926034605783456"
-     crossorigin="anonymous"></script>
+<link rel="stylesheet" href="studio.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('typerush.theme'))||'light'}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"TypeRush","url":"https://typerush-liart.vercel.app/","inLanguage":"en"},{"@type":"WebApplication","name":"TypeRush","url":"https://typerush-liart.vercel.app/","description":"A free online typing speed test that measures words per minute and accuracy, with timed, practice, daily, words, code, quotes and custom text modes.","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the typing test free?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is no account, no payment and nothing to install."}},{"@type":"Question","name":"Where are my results stored?","acceptedAnswer":{"@type":"Answer","text":"Only in your browser's local storage on this device. Nothing is sent anywhere, and you can erase it with Clear history."}},{"@type":"Question","name":"Why can't I paste text?","acceptedAnswer":{"@type":"Answer","text":"Pasting is blocked so every result reflects real typing."}},{"@type":"Question","name":"Does the test count capital letters and punctuation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each character must match exactly, including capitals, spaces and punctuation."}},{"@type":"Question","name":"What is the daily challenge?","acceptedAnswer":{"@type":"Answer","text":"A built-in passage that changes each day and is the same for everyone on that date. It works offline."}},{"@type":"Question","name":"Can I use it on my phone?","acceptedAnswer":{"@type":"Answer","text":"Yes. Tap the text to open your keyboard. A physical keyboard will usually give faster scores."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1926034605783456" crossorigin="anonymous"></script>
 </head>
-<body>
+<body class="studio-home">
 <a class="skip" href="#test">Skip to the typing test</a>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <header class="site">
   <div class="wrap bar">
-    <a class="logo" href="#home" aria-label="TypeRush home"><span class="mark">T</span>TypeRush</a>
-    <nav aria-label="Main">
-      <a href="#home">Home</a><a href="#test">Typing Test</a><a href="#practice">Practice</a><a href="#about">About</a>
-    </nav>
+    <a class="logo" href="index.html" aria-label="TypeRush home"><span class="mark">T</span>TypeRush</a>
+    <button type="button" class="studio-menu-toggle" aria-expanded="false" aria-controls="studioNavPanel" hidden>
+      <span class="studio-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span> <span>Menu</span>
+    </button>
+    <div class="studio-nav-panel" id="studioNavPanel">
+    <nav aria-label="Main"><a href="welcome.html">Welcome</a><a href="index.html" aria-current="page">Typing Test</a><a href="index.html#practice">Practice</a><a href="lessons.html">Lessons</a><a href="stats.html">Stats</a><a href="blog.html">Blog</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
     <div class="tools">
       <button id="soundBtn" class="ghost" aria-pressed="false">Sound: off</button>
       <button id="themeBtn" class="ghost" aria-pressed="false">Dark mode</button>
+    </div>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <section id="home" class="hero">
-    <h1>Free Online Typing Speed Test</h1>
-    <p>Test your typing speed, measure accuracy and improve every day.</p>
+    <div class="studio-intro">
+      <span class="studio-eyebrow"><i aria-hidden="true"></i> Free online typing test</span>
+      <h1>Find your typing<br class="studio-break"> <em>rhythm.</em></h1>
+      <p>Measure your speed, find the keys that slow you down and build accuracy. No account needed.</p>
+      <div class="cta"><a class="btn primary" href="#test">Start typing <span aria-hidden="true">↓</span></a><a class="btn" href="#practice">Try practice</a></div>
+    </div>
+    <div class="studio-demo">
+      <div class="studio-keyscape" aria-hidden="true"><span>A</span><span>S</span><span>D</span><span>F</span></div>
+      <div class="demo" aria-hidden="true">
+        <div class="dots"><b></b><b></b><b></b></div>
+        <div id="demoText"></div>
+        <div class="meter"><span>Demo · not your result</span><span><b id="demoWpm">0</b> WPM</span></div>
+        <span class="chip a">Accuracy first</span><span class="chip b">Daily challenge</span>
+      </div>
+    </div>
   </section>
 
   <section id="test" class="card test" aria-labelledby="testTitle">
-    <h2 id="testTitle" class="sr-only">Typing test</h2>
+    <div class="studio-title">
+      <h2 id="testTitle"><span aria-hidden="true">⌘</span> Typing studio</h2>
+      <span class="studio-device"><i aria-hidden="true"></i> Results stay on this device</span>
+    </div>
     <div class="opts">
       <div class="group" role="group" aria-label="Test mode">
         <button data-mode="timed">Timed</button><button data-mode="practice">Practice</button><button data-mode="daily">Daily challenge</button>
@@ -49,8 +76,10 @@
       </div>
     </div>
 
-    <dl class="stats">
-      <div><dt>WPM</dt><dd id="wpm">0</dd></div>
+    <p id="drillStatus" class="studio-drill-status" hidden role="status"></p>
+    <p id="typingInstructions" class="sr-only">Type the passage just before this field. The timer starts on your first keystroke. Press Escape to restart.</p>
+    <dl class="stats studio-live-stats">
+      <div class="studio-wpm"><dt>WPM</dt><dd id="wpm">0</dd></div>
       <div><dt>Accuracy</dt><dd id="acc">100%</dd></div>
       <div><dt>Errors</dt><dd id="err">0</dd></div>
       <div><dt id="timeLabel">Time left</dt><dd id="time">1:00</dd></div>
@@ -58,10 +87,18 @@
     </dl>
     <div class="progress" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bar"></span></div>
 
+    <section class="studio-rating" aria-labelledby="typingQualityTitle">
+      <span class="studio-rating-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M6 23h20M8 20v-5m5 5V9m5 11v-7m5 7V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <div class="studio-rating-state">
+        <h3 id="typingQualityTitle">Typing quality</h3>
+        <p id="typingQuality">Ready to type</p>
+      </div>
+      <p id="typingQualitySummary">Start typing to see how closely your keystrokes match the passage.</p>
+    </section>
     <div class="passage-wrap">
-      <div id="passage" class="passage" aria-hidden="true"></div>
-      <input id="typingInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the passage shown on screen">
-      <div class="start-hint">Click here and start typing</div>
+      <div id="passage" class="passage" role="region" aria-label="Passage to type"></div>
+      <input id="typingInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Typing test input" aria-describedby="typingInstructions" inputmode="text">
+      <div class="start-hint" aria-hidden="true"><span>Tap or click to type</span></div>
     </div>
 
     <div class="actions">
@@ -72,6 +109,7 @@
     </div>
 
     <div id="results" class="results" hidden tabindex="-1" aria-live="polite">
+      <p class="studio-eyebrow"><i aria-hidden="true"></i> Session report</p>
       <h2>Your result</h2>
       <p id="newBest" class="badge" hidden>New personal best!</p>
       <div class="big"><span id="rWpm">0</span><small>WPM</small></div>
@@ -83,6 +121,7 @@
         <div><dt>Total typed</dt><dd id="rTotal"></dd></div>
         <div><dt>Time completed</dt><dd id="rTime"></dd></div>
       </dl>
+      <p id="accuracyNote" class="studio-accuracy" hidden></p>
       <div class="viz">
         <p>Characters: <span id="vizOkTxt"></span></p>
         <div class="stack" aria-hidden="true"><span id="vizOk"></span><span id="vizBad"></span></div>
@@ -91,28 +130,44 @@
       </div>
       <div class="actions">
         <button id="againBtn" class="primary">Try Again</button>
+        <button id="weakDrillBtn" class="studio-drill-btn" type="button" hidden>Practise my weak keys <span aria-hidden="true">→</span></button>
         <button id="shareBtn">Share Results</button>
         <p id="shareMsg" class="hint" role="status"></p>
       </div>
     </div>
   </section>
 
-  <section class="card prose" aria-labelledby="how">
+  <section class="strip reveal" aria-label="TypeRush at a glance">
+    <div><b data-count="6">0</b><span>test lengths</span></div>
+    <div><b data-count="3">0</b><span>difficulty levels</span></div>
+    <div><b data-count="7">0</b><span>modes</span></div>
+    <div><b data-count="0">0</b><span>accounts needed</span></div>
+  </section>
+  <div class="marq" aria-hidden="true"><div><span>Posture</span><span>Home row</span><span>Accuracy first</span><span>Daily challenge</span><span>Net WPM</span><span>Short regular sessions</span><span>Posture</span><span>Home row</span><span>Accuracy first</span><span>Daily challenge</span><span>Net WPM</span><span>Short regular sessions</span></div></div>
+
+  <h2 class="sec reveal">How TypeRush works</h2>
+  <section class="steps">
+    <div class="card reveal"><span class="num">1</span><h3>Pick a mode</h3><p>Timed, practice or the daily challenge, then a length and difficulty.</p></div>
+    <div class="card reveal"><span class="num">2</span><h3>Start typing</h3><p>The clock starts on your first keystroke. Backspace fixes mistakes.</p></div>
+    <div class="card reveal"><span class="num">3</span><h3>See your result</h3><p>Net WPM, accuracy and a comparison with your personal best.</p></div>
+  </section>
+
+  <section class="card prose reveal" aria-labelledby="how">
     <h2 id="how">How the typing test works</h2>
     <p>Choose a mode, duration and difficulty, click the text and start typing. The countdown begins on your first keystroke, and stops the moment time runs out or you finish the passage. Correct characters turn white, mistakes turn red, and Backspace lets you fix them.</p>
     <p><strong>Scoring:</strong> every five characters (spaces included) count as one word. Your WPM is the net speed: <code>(characters typed &divide; 5 &minus; uncorrected errors) &divide; minutes</code>. Accuracy is correct characters divided by characters typed. Results are a measure of this test only, not a ranking.</p>
   </section>
 
-  <section class="card" aria-labelledby="hist">
+  <section class="card reveal" aria-labelledby="hist">
     <div class="row">
       <h2 id="hist">Recent results</h2>
-      <button id="clearBtn">Clear history</button>
+      <span><a class="btn" href="stats.html">See full stats</a> <button id="clearBtn">Clear history</button></span>
     </div>
     <p id="historyEmpty" class="hint">No results yet. Finish a test and it will appear here. Results stay in this browser only.</p>
     <ol id="historyList" class="history"></ol>
   </section>
 
-  <section id="practice" class="card prose" aria-labelledby="prac">
+  <section id="practice" class="card prose reveal" aria-labelledby="prac">
     <h2 id="prac">Practice mode and typing tips</h2>
     <p>Practice mode has no countdown, so you can focus on rhythm and accuracy. Finish the passage or press End practice when you are done.</p>
     <p><button id="startPractice" class="primary">Start practice</button></p>
@@ -125,7 +180,28 @@
     </ul>
   </section>
 
-  <article class="card prose" aria-labelledby="good">
+  <h2 class="sec reveal">Guides to type faster</h2>
+  <section class="grid">
+    <a class="card reveal" href="blog.html#good-speed" style="text-decoration:none;color:inherit"><span class="ic">⚡</span><h3>What is a good typing speed?</h3><p>Where 40, 60 and 80 WPM sit.</p></a>
+    <a class="card reveal" href="blog.html#wpm" style="text-decoration:none;color:inherit"><span class="ic">🧮</span><h3>How WPM is calculated</h3><p>Gross vs net speed, explained.</p></a>
+    <a class="card reveal" href="blog.html#improve" style="text-decoration:none;color:inherit"><span class="ic">📈</span><h3>How to improve</h3><p>Habits that raise speed and accuracy.</p></a>
+  </section>
+
+  <h2 class="sec reveal">Tests, tools and lessons</h2>
+  <section class="card prose reveal" aria-label="More typing tests, tools and lessons">
+    <ul>
+      <li><a href="1-minute-typing-test.html">1-minute typing test</a>: the standard way to measure your WPM.</li>
+      <li><a href="3-minute-typing-test.html">3-minute typing test</a>: check your speed and consistency over a longer run.</li>
+      <li><a href="5-minute-typing-test.html">5-minute typing test</a>: build typing stamina.</li>
+      <li><a href="average-typing-speed.html">Average typing speed</a>: a WPM guide from beginner to expert.</li>
+      <li><a href="wpm-calculator.html">WPM calculator</a>: work out net speed and accuracy from your own numbers.</li>
+      <li><a href="lessons.html">Free typing lessons</a>: drill the home row, top row, bottom row and numbers.</li>
+      <li><a href="how-to-type-faster.html">How to type faster</a>: nine proven habits.</li>
+      <li><a href="touch-typing-for-beginners.html">Touch typing for beginners</a>: a simple four-week plan.</li>
+    </ul>
+  </section>
+
+  <article class="card prose reveal" aria-labelledby="good">
     <h2 id="good">What is a good typing speed?</h2>
     <p>It depends on your goal. Many people type around 40 words per minute. Around 50 to 60 WPM is comfortable for most office work, 70 to 80 WPM is fast, and anything above that is exceptional. For programmers and writers, steady accuracy often matters more than top speed.</p>
     <h2 id="calc">How is WPM calculated?</h2>
@@ -136,7 +212,7 @@
     <p>Every mistake needs a Backspace and a retype, which costs more time than typing carefully. High accuracy also makes emails, code and documents cleaner, and builds the muscle memory that lets your speed grow naturally.</p>
   </article>
 
-  <section class="card prose" aria-labelledby="faq">
+  <section class="card prose reveal" aria-labelledby="faq">
     <h2 id="faq">Frequently asked questions</h2>
     <details><summary>Is the typing test free?</summary><p>Yes. There is no account, no payment and nothing to install.</p></details>
     <details><summary>Where are my results stored?</summary><p>Only in your browser's local storage on this device. Nothing is sent anywhere, and you can erase it with Clear history.</p></details>
@@ -146,18 +222,20 @@
     <details><summary>Can I use it on my phone?</summary><p>Yes. Tap the text to open your keyboard. A physical keyboard will usually give faster scores.</p></details>
   </section>
 
-  <section id="about" class="card prose" aria-labelledby="aboutH">
+  <section id="about" class="card prose reveal" aria-labelledby="aboutH">
     <h2 id="aboutH">About TypeRush</h2>
-    <p>TypeRush is a free typing speed test for students, job seekers, programmers and anyone who wants to type faster and more accurately. It runs entirely in your browser with no account, tracking or server.</p>
+    <p>TypeRush is a free typing speed test for students, job seekers, programmers and anyone who wants to type faster and more accurately. The typing test runs in your browser without an account. Your scores stay on this device. <a href="about.html">Read more about the project</a>.</p>
   </section>
 </main>
 
 <footer class="site foot">
   <div class="wrap">
     <p>&copy; TypeRush. Your results stay on your device.</p>
-    <nav aria-label="Footer"><a href="#test">Typing Test</a><a href="#practice">Practice</a><a href="#tips">Typing tips</a><a href="#about">About</a></nav>
+    <nav aria-label="Footer"><a href="index.html#test">Typing Test</a><a href="lessons.html">Lessons</a><a href="1-minute-typing-test.html">1-minute test</a><a href="average-typing-speed.html">Average speed</a><a href="wpm-calculator.html">WPM calculator</a><a href="stats.html">Stats</a><a href="blog.html">Blog</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a></nav>
   </div>
 </footer>
 <script src="script.js"></script>
+<script src="fx.js"></script>
+<script src="studio.js" defer></script>
 </body>
 </html>

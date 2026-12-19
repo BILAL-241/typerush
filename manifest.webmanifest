@@ -1,0 +1,11 @@
+{
+  "name": "TypeRush: Free Typing Speed Test",
+  "short_name": "TypeRush",
+  "description": "Free online typing speed test with timed, practice, daily, words, code, quotes and custom text modes.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f5fc",
+  "theme_color": "#0f1b3d",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
