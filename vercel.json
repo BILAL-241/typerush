@@ -33,12 +33,15 @@
   ],
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/welcome.html"
-    },
-    {
       "source": "/api/og",
       "destination": "/og-preview.png"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/welcome.html",
+      "permanent": false
     }
   ]
 }
