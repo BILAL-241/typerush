@@ -139,7 +139,7 @@ const store = {
 };
 
 /* ---------- State ---------- */
-const S = { mode: 'timed', diff: 'medium', dur: 60, text: '', custom: '', status: 'idle', start: 0, elapsed: 0, timer: 0, previous: '', chars: [], offsets: [], charWords: [], spanAt: [], last: null, coach: null, drillKeys: [] };
+const S = { mode: 'timed', diff: 'medium', dur: 60, text: '', custom: '', status: 'idle', start: 0, elapsed: 0, timer: 0, previous: '', chars: [], offsets: [], charWords: [], spanAt: [], expectedWords: [], mistakeWords: new Map(), wrongVersion: null, last: null, coach: null, drillKeys: [] };
 const input = $('typingInput'), view = $('passage');
 const typingPad = input.closest('.passage-wrap') || view;
 const untimed = () => S.mode === 'practice' || S.mode === 'drill';
@@ -280,7 +280,7 @@ function buildText() {
 /* ---------- Rendering ---------- */
 function render() {
   view.textContent = ''; S.chars = []; S.offsets = []; S.charWords = []; S.spanAt = [];
-  const words = S.text.split(' '); let offset = 0;
+  const words = S.expectedWords = S.text.split(' '); let offset = 0;
   function put(ch, parent, owner) {
     const span = document.createElement('span'), index = S.chars.length;
     span.textContent = ch;
@@ -318,12 +318,8 @@ function updateChars(start = 0, oldLength = 0) {
     let state = offset >= n ? '' : (actual === expected ? 'ok' : 'bad');
     if (offset === n) state = 'cur';
     if (node.className !== state) node.className = state;
-    // A CSS overlay may show the actual glyph, but never change the expected
-    // textContent used for live heatmap tracking, ghost and final review.
-    if (state === 'bad' && /^[\x20-\x7e]$/.test(actual)) {
-      const glyph = actual === ' ' ? '·' : actual;
-      if (node.dataset.missGlyph !== glyph) node.dataset.missGlyph = glyph;
-    } else if (node.dataset.missGlyph !== undefined) delete node.dataset.missGlyph;
+    // Keep only expected text in the passage. Typed/expected pairs are
+    // rendered beside it in the Wrong words list, never as an overlay.
     touched.add(S.charWords[i]);
   }
   for (const word of touched) {
@@ -398,6 +394,116 @@ function installTypingFocus() {
   panel.addEventListener('toggle', queueCaret);
 }
 
+/* Word review is separate from position-based scoring. Look ahead locally
+   across a missing/extra space so a single separator doesn't cascade into
+   incorrect pairs, and don't fault the unfinished prefix of a correct word. */
+const WORD_REVIEW_LIMIT = 8, WORD_ATTEMPT_LIMIT = 24;
+function wrongWordPairs(text, expected) {
+  const actual = [...text.matchAll(/[^ ]+/g)].map(m => ({ word: m[0], start: m.index, end: m.index + m[0].length }));
+  const pairs = [], matched = new Set(); let count = 0;
+  const add = (typed, want, index = -1, span = 1) => {
+    count++;
+    if (pairs.length === WORD_REVIEW_LIMIT) pairs.shift();
+    pairs.push({ typed, want, index, span });
+  };
+  const labelSpaces = n => n + (n === 1 ? ' space' : ' spaces');
+  const leading = actual[0]?.start ?? text.length;
+  if (leading > 0) add(labelSpaces(leading), 'No leading space');
+  for (let a = 0, e = 0; a < actual.length;) {
+    const { word, start, end } = actual[a], next = actual[a + 1];
+    const want = expected[e], after = expected[e + 1], third = expected[e + 2];
+    const open = end === text.length;
+    let usedActual = 1, usedExpected = 1;
+    if (want === undefined) {
+      add(word, 'No word here');
+      usedExpected = 0;
+    } else if (word === want || (open && want.startsWith(word))) {
+      if (word === want) matched.add(e);         // don't count an unfinished prefix as corrected
+    } else if (next && next.start === end + 1 &&
+      (word + next.word === want || (next.end === text.length && want.startsWith(word + next.word)))) {
+      add(text.slice(start, next.end), want, e);
+      usedActual = 2;
+    } else if (after && word.startsWith(want)) {
+      const extra = word.slice(want.length);
+      const fits = tail => tail && (tail === after || (open && after.startsWith(tail)));
+      if (fits(extra) || (extra.length > 1 && fits(extra.slice(1)))) {
+        add(word, want + ' ' + after, e, 2);
+        usedExpected = 2;                       // merged words, or a letter instead of their separator
+      } else add(word, want, e);
+    } else if (next?.word === want && (after === undefined || actual[a + 2]?.word === after)) {
+      add(word, 'No word here');                 // one inserted word, clear realignment
+      usedExpected = 0;
+    } else if (next && third && word === after && next.word === third) {
+      add('No word typed', want, e);            // one skipped word with a confirmed match after it
+      matched.add(e + 1);
+      usedExpected = 2;
+    } else add(word, want, e);
+
+    const prevEnd = actual[a + usedActual - 1].end;
+    const gapTo = actual[a + usedActual]?.start ?? text.length;
+    const gap = gapTo - prevEnd;
+    const wantGap = expected[e + usedExpected] === undefined ? 0 : 1;
+    if (gap > wantGap) add(labelSpaces(gap), wantGap ? '1 space' : 'No space here');
+    a += usedActual; e += usedExpected;
+  }
+  return { pairs, count, matched };
+}
+
+function updateWrongWords() {
+  const list = $('wrongWordsList'), empty = $('wrongWordsEmpty'), badge = $('wrongWordsCount'), overflow = $('wrongWordsOverflow');
+  if (!list && !empty && !badge && !overflow) return;
+  const text = input.value, { pairs, count, matched } = wrongWordPairs(text, S.expectedWords);
+  for (const pair of pairs) {
+    if (pair.index < 0) continue;
+    const previous = S.mistakeWords.get(pair.index);
+    if (previous?.typed === pair.typed && previous.want === pair.want) continue;
+    S.mistakeWords.delete(pair.index);
+    S.mistakeWords.set(pair.index, pair);
+    if (S.mistakeWords.size > WORD_ATTEMPT_LIMIT) S.mistakeWords.delete(S.mistakeWords.keys().next().value);
+  }
+  const corrected = S.status === 'done' ? [...S.mistakeWords.values()]
+    .filter(({ index, span }) => matched.has(index) && (span === 1 || matched.has(index + 1))) : [];
+  const available = Math.max(0, WORD_REVIEW_LIMIT - pairs.length);
+  const displayCorrected = available ? corrected.slice(-available).map(pair => ({ ...pair, corrected: true })) : [];
+  const displayed = [...pairs, ...displayCorrected];
+  const key = JSON.stringify([count, displayed, !!text]);
+  if (S.wrongVersion === key) return;
+  S.wrongVersion = key;
+  if (list) {
+    list.replaceChildren();
+    list.hidden = !displayed.length;
+    const cell = (style, label, value) => {
+      const node = document.createElement('span'), readable = document.createElement('span');
+      node.className = style; readable.className = 'sr-only'; readable.textContent = label;
+      node.append(readable, value);
+      return node;
+    };
+    for (const { typed, want, corrected: didCorrect } of displayed) {
+      const row = document.createElement('li');
+      const typedNode = cell('wrong-word-typed', 'You typed: ', typed);
+      const expectedNode = cell('wrong-word-expected', 'Expected: ', want);
+      if (didCorrect) {
+        row.dataset.status = 'corrected';
+        const tag = document.createElement('small'); tag.className = 'wrong-word-status'; tag.textContent = 'Corrected';
+        typedNode.append(' ', tag);
+      }
+      row.append(typedNode, expectedNode); list.append(row);
+    }
+  }
+  if (empty) {
+    empty.hidden = displayed.length > 0;
+    empty.textContent = text ? 'No words to correct.' : 'Missed words will appear here as you type.';
+  }
+  if (badge) {
+    badge.textContent = count;
+    badge.setAttribute('aria-label', count + (count === 1 ? ' typing issue' : ' typing issues'));
+  }
+  if (overflow) {
+    overflow.hidden = count <= pairs.length;
+    overflow.textContent = count > pairs.length ? 'Showing the latest ' + pairs.length + ' of ' + count + ' issues.' : '';
+  }
+}
+
 function paintQuality() {
   const rating = $('typingQuality'), summary = $('typingQualitySummary'), c = S.coach;
   if ((!rating && !summary) || !c) return;
@@ -440,12 +546,12 @@ function syncUI() {
 /* ---------- Test lifecycle ---------- */
 function reset(newText, focus = true, reveal = false) {
   clearInterval(S.timer);
-  S.status = 'idle'; S.elapsed = 0; S.previous = ''; S.last = null; S.coach = newCoach();
+  S.status = 'idle'; S.elapsed = 0; S.previous = ''; S.last = null; S.coach = newCoach(); S.mistakeWords.clear(); S.wrongVersion = null;
   if (newText || !S.text) S.text = buildText();
   input.value = ''; input.readOnly = false; input.maxLength = S.text.length;
   $('results').hidden = true;
   view.scrollTop = 0;
-  render(); updateChars(); paint();
+  render(); updateChars(); updateWrongWords(); paint();
   if (focus) focusTyping(reveal);
 }
 
@@ -465,7 +571,7 @@ function finish(timeUp) {
   clearInterval(S.timer);
   S.elapsed = timeUp ? S.dur : (performance.now() - S.start) / 1000;
   S.status = 'done'; input.readOnly = true;
-  updateChars(input.value.length); paint(); showResults();
+  updateChars(input.value.length); updateWrongWords(); paint(); showResults();
 }
 
 function handleInput(event) {
@@ -483,7 +589,7 @@ function handleInput(event) {
   const start = recordAttempts(old, text);
   if (start < n) beep(text[n - 1] === S.text[n - 1]);
   S.previous = text;
-  updateChars(start, old.length); paint();
+  updateChars(start, old.length); updateWrongWords(); paint();
   if (n >= S.text.length) finish(false);
 }
 input.addEventListener('input', handleInput);

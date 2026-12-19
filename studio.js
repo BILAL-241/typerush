@@ -55,7 +55,10 @@
   const output = document.getElementById('studioSelection');
   const done = document.getElementById('studioOptionsDone');
   const breakdown = document.getElementById('studioBreakdown');
-  const review = document.getElementById('studioTypedReview');
+  const result = document.getElementById('results');
+  const wordReview = document.getElementById('studioWrongWords');
+  const wordReviewLive = document.getElementById('studioWrongWordsLive');
+  const wordReviewFinished = document.getElementById('finishedWrongWords');
   if (!test || !options || !output) return;
   const summary = options.querySelector('summary');
   const active = key => options.querySelector('button[data-' + key + '][aria-pressed="true"]:not([disabled])');
@@ -84,23 +87,14 @@
     panel.open = false;
     panel.querySelector('summary')?.focus({ preventScroll:true });
   }, true);
-  if (breakdown && typeof MutationObserver === 'function') {
-    const result = document.getElementById('results');
-    if (result) new MutationObserver(() => { if (result.hidden) breakdown.open = false; })
-      .observe(result, { attributes:true, attributeFilter:['hidden'] });
-  }
-  if (review && typeof MutationObserver === 'function') {
-    // Legacy review is injected asynchronously before the first test action. Keep it with the result breakdown.
-    const tuckReview = () => {
-      const panel = test.querySelector('.typed-wrap');
-      if (!panel) return false;
-      if (!review.contains(panel)) review.append(panel);
-      return true;
+  if (result && typeof MutationObserver === 'function') {
+    // Reparent the one live comparison on completion; reset returns it to Live results.
+    const updateReport = () => {
+      if (result.hidden && breakdown) breakdown.open = false;
+      const target = result.hidden ? wordReviewLive : wordReviewFinished;
+      if (target && wordReview && wordReview.parentNode !== target) target.append(wordReview);
     };
-    if (!tuckReview()) {
-      const observer = new MutationObserver(() => { if (tuckReview()) observer.disconnect(); });
-      observer.observe(test, { subtree:true, childList:true });
-      setTimeout(() => observer.disconnect(), 8500);
-    }
+    updateReport();
+    new MutationObserver(updateReport).observe(result, { attributes:true, attributeFilter:['hidden'] });
   }
 })();

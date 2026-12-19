@@ -68,7 +68,6 @@
 .studio-home .test .progress { height:3px; margin:0 0 .47rem }
 .studio-home .passage-wrap { padding:.82rem 1.02rem; border-radius:.78rem; scroll-margin-block:4.25rem 1rem }
 .studio-home .passage-wrap:focus-within { box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent); border-color:var(--accent) }
-.studio-home .passage .bad { text-decoration:underline; text-underline-offset:.18em }
 .studio-home .passage .cur { box-shadow:none }
 .studio-home .start-hint {
   inset:auto .58rem .53rem auto; background:none; animation:none; color:#f7edff; font-size:.73rem; border-radius:.36rem;
@@ -154,28 +153,15 @@
 html:not([data-skin="classic"]) .studio-home #typingQuality[data-level="needs-work"],
 html[data-skin="classic"][data-theme="dark"] .studio-home #typingQuality[data-level="needs-work"] { color:#ff9aac }
 
-/* Keep expected glyphs in the accessible passage; overlay only actual mismatches. */
-.studio-home #passage { --word-error:#ff9aad }
+/* Keep expected text in the passage. Mistake pairs are separate from the typing surface. */
 .studio-home #passage .word.word-miss {
-   color:var(--word-error); text-decoration:underline;
-   text-decoration-color:var(--word-error); text-decoration-thickness:2px;
-   text-underline-offset:.23em; text-decoration-skip-ink:none;
+  color:inherit; background-color:#c3749829; border-radius:.14em; box-shadow:none; text-decoration:none;
 }
-.studio-home #passage :is(.word.word-miss span,.bad) {
-  color:var(--word-error); background:transparent; text-shadow:none;
+.studio-home #passage span.bad {
+  color:inherit; background-color:transparent; text-decoration:none; text-shadow:none; animation:none;
 }
-.studio-home #passage .word.word-miss .cur {
-  color:var(--word-error); background:transparent;
-  box-shadow:inset 0 -2px var(--accent2,var(--accent));
-}
-.studio-home #passage span[data-miss-glyph] {
-  position:relative; color:transparent!important; background:transparent; text-shadow:none;
-}
-.studio-home #passage span[data-miss-glyph]::after {
-  content:attr(data-miss-glyph); position:absolute; inset:0; color:var(--word-error);
-  line-height:inherit; text-decoration:underline; text-decoration-color:var(--word-error);
-  text-decoration-thickness:2px; text-underline-offset:.23em; text-decoration-skip-ink:none;
-}
+.studio-home #passage > span.bad:not(.word) { background-color:#c3749829; border-radius:.1em }
+.studio-home #passage :is(.word.word-miss,.word.word-miss span,span.bad) { text-decoration:none!important }
 @media(max-width:760px) {
   .studio-home .studio-nav-ready .bar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.36rem .56rem }
   .studio-home .studio-nav-ready .studio-menu-toggle:not([hidden]) {
@@ -390,3 +376,61 @@ html:not([data-skin="classic"]) .studio-home header.site .mark {
 html:not([data-skin="classic"]) .studio-home .nshapes { opacity:.14; }
 .studio-home:has(#typingInput:focus) .nshapes,
 .studio-home:has(#typingInput:focus) .blobs { visibility:hidden; }
+
+/* A single Wrong words card, docked in Live results or below finished feedback. */
+.studio-home {
+  --mistake-ink:#ffafc0;
+  --mistake-bg:#7a2c4e2c;
+}
+html[data-skin="classic"]:not([data-theme="dark"]) .studio-home {
+  --mistake-ink:#982244;
+  --mistake-bg:#fbe6ed;
+}
+.studio-home .studio-live-subtitle { display:block; margin-top:.1rem; color:var(--run-muted); font-size:.65rem; line-height:1.15; font-weight:600 }
+.studio-home #studioLiveResults:has(.wrong-words-list > li) .studio-live-label i { background:var(--mistake-ink) }
+.studio-home .studio-wrong-words {
+  min-width:0; margin:.47rem 0 0; padding:.42rem .47rem .47rem;
+  border:1px solid var(--run-border); background:var(--run-soft); border-radius:.52rem;
+}
+.studio-home #finishedWrongWords .studio-wrong-words { margin:.58rem 0; padding:.57rem .65rem }
+.studio-home .wrong-words-header {
+  display:flex; min-width:0; justify-content:space-between; align-items:center; gap:.42rem; margin:0 0 .35rem;
+}
+.studio-home .wrong-words-header h3 { margin:0; font-size:.85rem; line-height:1.2; font-weight:760; letter-spacing:-.015em }
+.studio-home .wrong-words-count {
+  display:grid; min-width:1.29rem; min-height:1.29rem; place-items:center; padding:.09rem .25rem; border-radius:1rem;
+  border:1px solid var(--run-border); color:var(--run-muted); background:var(--run-frame); font:650 .65rem/1 var(--mono);
+}
+.studio-home .wrong-words-columns,.studio-home .wrong-words-list li {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:.24rem;
+  min-width:0;
+}
+.studio-home .wrong-words-columns {
+  color:var(--run-muted); font:650 .60rem/1.2 var(--mono); text-transform:uppercase; letter-spacing:.035em; padding:0 0 .25rem;
+}
+.studio-home .wrong-words-columns span,.studio-home .wrong-words-list li > span { padding-inline:.25rem; min-width:0 }
+.studio-home .wrong-words-list {
+  display:grid; gap:.22rem; min-width:0; list-style:none; padding:0; margin:0;
+  font:600 .73rem/1.28 var(--mono);
+}
+.studio-home .wrong-words-list li > span {
+  padding-block:.17rem; border-radius:.23rem; text-decoration:none!important; word-break:normal;
+  overflow-wrap:anywhere; unicode-bidi:isolate;
+}
+.studio-home .wrong-words-list .wrong-word-typed { color:var(--mistake-ink); background:var(--mistake-bg) }
+.studio-home .wrong-words-list .wrong-word-expected { color:var(--run-pop); font-weight:600; background:transparent }
+.studio-home .wrong-words-empty { color:var(--run-muted); margin:.23rem 0 .06rem; font-size:.72rem; line-height:1.29 }
+.studio-home .studio-wrong-words:has(.wrong-words-list:empty) .wrong-words-columns { display:none }
+.studio-home .wrong-words-list:empty { display:none }
+@media(max-width:760px) {
+  .studio-home .studio-live-subtitle { display:inline-block; margin:0 .14rem 0 .4rem }
+  .studio-home .studio-wrong-words { padding:.43rem .52rem }
+  .studio-home .wrong-words-list,.studio-home .wrong-words-empty { font-size:.75rem }
+}
+@media(max-width:350px) {
+  .studio-home .studio-live-subtitle { display:block; margin:.11rem 0 0 }
+}
+.studio-home .wrong-word-status {
+  display:block; margin-top:.12rem; color:var(--run-muted);
+  font:600 .61rem/1.2 var(--mono);
+}
