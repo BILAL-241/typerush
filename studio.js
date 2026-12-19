@@ -6,7 +6,7 @@
   const button = head.querySelector('.studio-menu-toggle');
   const panel = head.querySelector('#studioNavPanel');
   if (!button || !panel || head.querySelector('.navtoggle') || document.documentElement.classList.contains('navjs')) return;
-  const mobile = matchMedia('(max-width: 760px)');
+  const mobile = matchMedia('(max-width: 1049px)');
   let open = false;
 
   function render() {
