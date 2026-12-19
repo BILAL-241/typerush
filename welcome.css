@@ -1,4 +1,4 @@
-/* Standalone welcome page. System fonts, no scripts, no external assets. */
+/* Standalone welcome page. System fonts and local assets. */
 :root {
   color-scheme:dark; --bg:#100c1d; --fg:#faf4ff; --muted:#c5b9d3; --quiet:#998aa9;
   --line:#4b3a5c; --card:#1d142d; --hot:#f9a6ff; --mint:#d7ffb5; --ink:#170e22;
@@ -123,17 +123,75 @@ h1 em { color:var(--hot); font-style:normal }
   .site-footer { align-items:flex-start }
   .site-footer nav { gap:.45rem; justify-content:flex-end }
 }
+/* Everything is fully visible without JavaScript or with reduced motion. */
 @media (prefers-reduced-motion:no-preference) {
-  .pitch { animation:arrive .62s cubic-bezier(.19,.74,.28,1) both }
-  .machine { animation:arrive .7s .15s cubic-bezier(.19,.74,.28,1) both }
-  .key-a,.key-s,.key-d,.key-f { animation:keypress .62s var(--key-delay,.55s) cubic-bezier(.25,.74,.28,1) both }
-  .key-s { --key-delay:.66s }.key-d { --key-delay:.77s }.key-f { --key-delay:.88s }
-  .track-line { stroke-dasharray:1; animation:trace 1s .67s ease both }
-  .tiny-cursor { animation:tick .52s 1.65s steps(1,end) 4 }
-  .launch,.main-cta,.soft-link { transition:background-color .16s,border-color .16s,translate .16s }
-  .launch:hover,.main-cta:hover,.soft-link:hover { translate:0 -2px }
+  .pitch > * { animation:welcome-rise .64s var(--in-delay,0s) cubic-bezier(.2,.73,.25,1) backwards }
+  .pitch h1 { --in-delay:.08s }
+  .pitch .lede { --in-delay:.19s }
+  .pitch .hero-actions { --in-delay:.28s }
+  .pitch .device-note { --in-delay:.36s }
+  .pitch h1 em { position:relative; display:inline-block }
+  .pitch h1 em::after {
+    content:""; position:absolute; left:.04em; right:0; bottom:-.045em; height:.045em;
+    border-radius:1em; background:linear-gradient(90deg,var(--hot),transparent);
+    pointer-events:none; transform-origin:left;
+    animation:welcome-accent .8s .43s cubic-bezier(.22,.7,.23,1) both;
+  }
+
+  .machine { --pulse-start:.42s }
+  .machine.is-in-view .machine-board { animation:welcome-board .72s cubic-bezier(.2,.76,.29,1) backwards }
+  .machine.is-in-view .board-top i { animation:welcome-signal .7s var(--pulse-start) ease-out }
+  .machine.is-in-view .keycap {
+    isolation:isolate; position:relative;
+    animation:welcome-press .42s calc(var(--pulse-start) + var(--key-hit)) cubic-bezier(.25,.73,.29,1);
+  }
+  .machine.is-in-view .keycap::after {
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    border:2px solid #fff; opacity:0;
+    animation:welcome-key-light .46s calc(var(--pulse-start) + var(--key-hit)) ease-out;
+  }
+  .key-a { --key-hit:.15s }.key-s { --key-hit:.42s }
+  .key-d { --key-hit:.67s }.key-f { --key-hit:.89s }
+  .machine.is-in-view .track-line {
+    stroke-dasharray:1;
+    animation:welcome-trace 1.28s var(--pulse-start) linear both;
+  }
+  .machine.is-in-view .tiny-cursor { animation:welcome-tick .43s 1.72s steps(1,end) 2 }
+
+  .steps article.is-in-view { animation:welcome-rise .55s var(--step-delay,0s) cubic-bezier(.2,.73,.25,1) backwards }
+  @media (min-width:701px) {
+    .steps article:nth-child(2) { --step-delay:.075s }
+    .steps article:nth-child(3) { --step-delay:.15s }
+  }
+
+  .launch,.main-cta,.soft-link { transition:background-color .18s,border-color .18s,translate .18s }
+  .hero-actions a span { transition:transform .2s ease-out }
+  @media (hover:hover) {
+    .launch:hover,.main-cta:hover,.soft-link:hover { translate:0 -2px }
+    .hero-actions a:hover span { transform:translateX(.17rem) }
+  }
+  .main-cta:active { translate:0 2px }
 }
-@keyframes arrive { from{opacity:.38;transform:translateY(.65rem)} to{opacity:1;transform:none} }
-@keyframes keypress { 0%,100%{transform:none} 38%{transform:translateY(.27rem)} 70%{transform:translateY(-.11rem)} }
-@keyframes trace { from{stroke-dashoffset:1} to{stroke-dashoffset:0} }
-@keyframes tick { 50%{opacity:.24} }
+
+@keyframes welcome-rise {
+  from { opacity:.52; transform:translateY(.72rem) }
+  to { opacity:1; transform:none }
+}
+@keyframes welcome-accent {
+  0% { opacity:0; transform:scaleX(0) }
+  50% { opacity:.8 }
+  100% { opacity:.28; transform:scaleX(1) }
+}
+@keyframes welcome-board {
+  from { opacity:.62; transform:translate(.48rem,.9rem) rotate(-8deg) }
+  to { opacity:1; transform:rotate(-5deg) }
+}
+@keyframes welcome-press {
+  0%,100% { transform:none }
+  26% { transform:translateY(.29rem) }
+  64% { transform:translateY(-.075rem) }
+}
+@keyframes welcome-key-light { 26% { opacity:.72 } }
+@keyframes welcome-signal { 40% { transform:scale(1.35); opacity:.68 } }
+@keyframes welcome-trace { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes welcome-tick { 50% { opacity:.24 } }
