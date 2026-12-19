@@ -17,7 +17,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 const f = document.querySelector('footer.site');
 if (f) {
   f.innerHTML = '<div class="wrap fgrid">' +
-    '<div class="fbrand"><a class="logo" href="index.html" aria-label="TypeRush home"><span class="mark">T</span>TypeRush</a><p>A free typing speed test. Type faster with fewer mistakes, and keep your results private on your own device.</p></div>' +
+    '<div class="fbrand"><a class="logo" href="/" aria-label="TypeRush home"><span class="mark">T</span>TypeRush</a><p>A free typing speed test. Type faster with fewer mistakes, and keep your results private on your own device.</p></div>' +
     '<nav aria-label="Practice"><p class="fh">Practice</p><a href="index.html#test">Typing test</a><a href="index.html#practice">Practice mode</a><a href="lessons.html">Typing lessons</a><a href="stats.html">Your stats</a></nav>' +
     '<nav aria-label="Tests"><p class="fh">Tests</p><a href="1-minute-typing-test.html">1-minute test</a><a href="3-minute-typing-test.html">3-minute test</a><a href="5-minute-typing-test.html">5-minute test</a><a href="average-typing-speed.html">Average typing speed</a></nav>' +
     '<nav aria-label="Company"><p class="fh">Company</p><a href="blog.html">Typing guides</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy policy</a></nav>' +
