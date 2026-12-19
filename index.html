@@ -41,30 +41,26 @@
 </header>
 
 <main class="wrap">
-  <section id="home" class="hero">
+  <section id="home" class="hero studio-intro-compact" aria-labelledby="studioHomeTitle">
     <div class="studio-intro">
-      <span class="studio-eyebrow"><i aria-hidden="true"></i> Free online typing test</span>
-      <h1>Find your typing<br class="studio-break"> <em>rhythm.</em></h1>
-      <p>Measure your speed, find the keys that slow you down and build accuracy. No account needed.</p>
-      <div class="cta"><a class="btn primary" href="#test">Start typing <span aria-hidden="true">↓</span></a><a class="btn" href="#practice">Try practice</a></div>
+      <span class="studio-eyebrow"><i aria-hidden="true"></i> TypeRush / Practice studio</span>
+      <h1 id="studioHomeTitle">Typing <em>studio.</em></h1>
+      <p>Find your rhythm. Start typing when you’re ready.</p>
     </div>
-    <div class="studio-demo">
-      <div class="studio-keyscape" aria-hidden="true"><span>A</span><span>S</span><span>D</span><span>F</span></div>
-      <div class="demo" aria-hidden="true">
-        <div class="dots"><b></b><b></b><b></b></div>
-        <div id="demoText"></div>
-        <div class="meter"><span>Demo · not your result</span><span><b id="demoWpm">0</b> WPM</span></div>
-        <span class="chip a">Accuracy first</span><span class="chip b">Daily challenge</span>
-      </div>
-    </div>
+    <a class="studio-back" href="/welcome.html">Welcome <span aria-hidden="true">↗</span></a>
   </section>
 
   <section id="test" class="card test" aria-labelledby="testTitle">
     <div class="studio-title">
-      <h2 id="testTitle"><span aria-hidden="true">⌘</span> Typing studio</h2>
-      <span class="studio-device"><i aria-hidden="true"></i> Results stay on this device</span>
+      <h2 id="testTitle"><span aria-hidden="true">⌘</span> Typing test</h2>
+      <dl class="studio-clock"><div><dt id="timeLabel">Time left</dt><dd id="time">1:00</dd></div></dl>
     </div>
-    <div class="opts">
+    <div class="studio-run-grid">
+      <div class="studio-run-main">
+        <details id="studioOptions" class="studio-disclosure studio-options">
+          <summary id="studioOptionsToggle"><span><b>Test options</b><span id="studioSelection" class="studio-selection">Timed · 60s · Medium</span></span><span class="studio-chevron" aria-hidden="true">⌄</span></summary>
+          <div class="studio-disclosure-body">
+            <div class="opts">
       <div class="group" role="group" aria-label="Test mode">
         <button data-mode="timed">Timed</button><button data-mode="practice">Practice</button><button data-mode="daily">Daily challenge</button>
       </div>
@@ -75,19 +71,28 @@
         <button data-diff="easy">Easy</button><button data-diff="medium">Medium</button><button data-diff="hard">Hard</button>
       </div>
     </div>
-
-    <p id="drillStatus" class="studio-drill-status" hidden role="status"></p>
+            <button type="button" id="studioOptionsDone" class="studio-options-done">Done</button>
+          </div>
+        </details>
+        <p id="drillStatus" class="studio-drill-status" hidden role="status"></p>
     <p id="typingInstructions" class="sr-only">Type the passage just before this field. The timer starts on your first keystroke. Press Escape to restart.</p>
-    <dl class="stats studio-live-stats">
-      <div class="studio-wpm"><dt>WPM</dt><dd id="wpm">0</dd></div>
-      <div><dt>Accuracy</dt><dd id="acc">100%</dd></div>
-      <div><dt>Errors</dt><dd id="err">0</dd></div>
-      <div><dt id="timeLabel">Time left</dt><dd id="time">1:00</dd></div>
-      <div><dt>Personal best</dt><dd id="best">&ndash;</dd></div>
-    </dl>
-    <div class="progress" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bar"></span></div>
-
-    <section class="studio-rating" aria-labelledby="typingQualityTitle">
+        <div class="progress" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bar"></span></div>
+        <div class="passage-wrap">
+      <div id="passage" class="passage" role="region" aria-label="Passage to type"></div>
+      <input id="typingInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Typing test input" aria-describedby="typingInstructions" inputmode="text">
+      <div class="start-hint" aria-hidden="true"><span>Tap or click to type</span></div>
+    </div>
+        <div class="actions studio-run-actions">
+      <button id="restartBtn">Restart</button>
+      <button id="newBtn">New passage</button>
+      <button id="endBtn" hidden>End practice</button>
+      <p class="hint"><kbd>Esc</kbd> to restart. Timer starts on the first keystroke.</p>
+    </div>
+      </div>
+      <details id="studioLiveResults" class="studio-disclosure studio-live-results">
+        <summary id="studioLiveToggle"><span class="studio-live-label"><i aria-hidden="true"></i><b>Live results</b></span><span class="studio-chevron" aria-hidden="true">⌄</span></summary>
+        <div id="studioLivePanel" class="studio-disclosure-body">
+          <section class="studio-rating" aria-labelledby="typingQualityTitle">
       <span class="studio-rating-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M6 23h20M8 20v-5m5 5V9m5 11v-7m5 7V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
       <div class="studio-rating-state">
         <h3 id="typingQualityTitle">Typing quality</h3>
@@ -95,45 +100,51 @@
       </div>
       <p id="typingQualitySummary">Start typing to see how closely your keystrokes match the passage.</p>
     </section>
-    <div class="passage-wrap">
-      <div id="passage" class="passage" role="region" aria-label="Passage to type"></div>
-      <input id="typingInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Typing test input" aria-describedby="typingInstructions" inputmode="text">
-      <div class="start-hint" aria-hidden="true"><span>Tap or click to type</span></div>
+          <dl class="stats studio-live-stats">
+      <div class="studio-wpm"><dt>WPM</dt><dd id="wpm">0</dd></div>
+      <div><dt>Accuracy</dt><dd id="acc">100%</dd></div>
+      <div><dt>Errors</dt><dd id="err">0</dd></div>
+      <div><dt>Personal best</dt><dd id="best">&ndash;</dd></div>
+    </dl>
+        </div>
+      </details>
     </div>
 
-    <div class="actions">
-      <button id="restartBtn" class="primary">Restart Test</button>
-      <button id="newBtn">New passage</button>
-      <button id="endBtn" hidden>End practice</button>
-      <p class="hint">Shortcut: press <kbd>Esc</kbd> to restart. The timer starts on your first keystroke. Pasting is disabled.</p>
-    </div>
-
-    <div id="results" class="results" hidden tabindex="-1" aria-live="polite">
-      <p class="studio-eyebrow"><i aria-hidden="true"></i> Session report</p>
-      <h2>Your result</h2>
-      <p id="newBest" class="badge" hidden>New personal best!</p>
-      <div class="big"><span id="rWpm">0</span><small>WPM</small></div>
+    <div id="results" class="results studio-report" hidden tabindex="-1" aria-labelledby="studioReportTitle">
+      <div class="studio-report-title">
+        <div><p class="studio-eyebrow"><i aria-hidden="true"></i> Session report</p><h2 id="studioReportTitle">Your result</h2></div>
+        <p id="newBest" class="badge" hidden>New personal best!</p>
+      </div>
+      <div class="studio-report-score">
+        <div class="studio-result-metric speed"><span class="studio-metric-label">Speed</span><p class="big"><span id="rWpm">0</span><small>WPM</small></p></div>
+        <div class="studio-result-metric accuracy"><span class="studio-metric-label">Accuracy</span><p class="big" id="rAcc"></p></div>
+      </div>
       <p id="rMsg" class="msg"></p>
-      <dl class="stats small">
-        <div><dt>Accuracy</dt><dd id="rAcc"></dd></div>
+      <p id="accuracyNote" class="studio-accuracy" hidden></p>
+      <div class="actions studio-report-actions">
+        <button id="weakDrillBtn" class="primary studio-drill-btn" type="button" hidden>Practise my weak keys <span aria-hidden="true">→</span></button>
+        <button id="againBtn">Try again</button>
+        <button id="shareBtn">Share results</button>
+        <p id="shareMsg" class="hint" role="status"></p>
+      </div>
+      <details id="studioBreakdown" class="studio-disclosure studio-breakdown">
+        <summary><b>Result breakdown</b><span class="studio-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="studio-disclosure-body">
+          <dl class="stats small">
         <div><dt>Correct characters</dt><dd id="rOk"></dd></div>
         <div><dt>Incorrect characters</dt><dd id="rBad"></dd></div>
         <div><dt>Total typed</dt><dd id="rTotal"></dd></div>
         <div><dt>Time completed</dt><dd id="rTime"></dd></div>
       </dl>
-      <p id="accuracyNote" class="studio-accuracy" hidden></p>
-      <div class="viz">
+          <div class="viz">
         <p>Characters: <span id="vizOkTxt"></span></p>
         <div class="stack" aria-hidden="true"><span id="vizOk"></span><span id="vizBad"></span></div>
         <p id="vizBestTxt"></p>
         <div class="stack single" aria-hidden="true"><span id="vizBest"></span></div>
       </div>
-      <div class="actions">
-        <button id="againBtn" class="primary">Try Again</button>
-        <button id="weakDrillBtn" class="studio-drill-btn" type="button" hidden>Practise my weak keys <span aria-hidden="true">→</span></button>
-        <button id="shareBtn">Share Results</button>
-        <p id="shareMsg" class="hint" role="status"></p>
-      </div>
+          <div id="studioTypedReview"></div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -151,6 +162,18 @@
     <div class="card reveal"><span class="num">2</span><h3>Start typing</h3><p>The clock starts on your first keystroke. Backspace fixes mistakes.</p></div>
     <div class="card reveal"><span class="num">3</span><h3>See your result</h3><p>Net WPM, accuracy and a comparison with your personal best.</p></div>
   </section>
+
+  <aside class="studio-demo-wrap" aria-label="Typing demonstration">
+    <div class="studio-demo">
+      <div class="studio-keyscape" aria-hidden="true"><span>A</span><span>S</span><span>D</span><span>F</span></div>
+      <div class="demo" aria-hidden="true">
+        <div class="dots"><b></b><b></b><b></b></div>
+        <div id="demoText"></div>
+        <div class="meter"><span>Demo · not your result</span><span><b id="demoWpm">0</b> WPM</span></div>
+        <span class="chip a">Accuracy first</span><span class="chip b">Daily challenge</span>
+      </div>
+    </div>
+  </aside>
 
   <section class="card prose reveal" aria-labelledby="how">
     <h2 id="how">How the typing test works</h2>

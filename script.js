@@ -141,6 +141,7 @@ const store = {
 /* ---------- State ---------- */
 const S = { mode: 'timed', diff: 'medium', dur: 60, text: '', custom: '', status: 'idle', start: 0, elapsed: 0, timer: 0, previous: '', chars: [], offsets: [], charWords: [], spanAt: [], last: null, coach: null, drillKeys: [] };
 const input = $('typingInput'), view = $('passage');
+const typingPad = input.closest('.passage-wrap') || view;
 const untimed = () => S.mode === 'practice' || S.mode === 'drill';
 const scrollBehavior = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 let soundOn = false, audio = null;
@@ -182,7 +183,7 @@ const coachKey = (ch) => ch.toLowerCase();
 const displayKey = (key) => key === ' ' ? 'Space' : /^[a-z]$/.test(key) ? key.toUpperCase() : key;
 const drillBank = [...new Set([...Object.values(SENTENCES).flat(), ...DAILY, ...WORDS, ...CODE, ...QUOTES].join(' ').split(/\s+/))]
   .filter(word => word.length > 1);
-const newCoach = () => ({ attempts: 0, misses: 0, corrected: 0, keys: new Map(), pending: new Map() });
+const newCoach = () => ({ attempts: 0, misses: 0, corrected: 0, positions: new Set(), firstCorrect: 0, keys: new Map(), pending: new Map() });
 
 function recordAttempts(oldText, text) {
   let start = 0;
@@ -195,6 +196,10 @@ function recordAttempts(oldText, text) {
     const tally = c.keys.get(key) || { attempts: 0, misses: 0 };
     tally.attempts++;
     c.attempts++;
+    if (!c.positions.has(i)) {
+      c.positions.add(i);
+      if (text[i] === S.text[i]) c.firstCorrect++;
+    }
     if (text[i] !== S.text[i]) {
       tally.misses++;
       c.misses++;
@@ -226,20 +231,31 @@ function drillParagraph() {
   return out.join(' ');
 }
 
-function renderCoaching() {
+function renderCoaching(result) {
   const c = S.coach, ranked = weakKeys(), note = $('accuracyNote'), drill = $('weakDrillBtn');
   if (note) {
     note.hidden = c.attempts === 0;
-    const score = c.attempts ? Math.round(100 * (c.attempts - c.misses) / c.attempts) : 0;
-    const allMisses = c.misses === 1 ? 'missed keystroke' : 'missed keystrokes';
-    note.textContent = c.attempts ? 'Keystroke accuracy: ' + score + '%. '
-      + (c.misses ? c.corrected + ' of ' + c.misses + ' ' + allMisses + ' corrected.' : 'No missed keys in this run.') : '';
+    const first = c.positions.size ? Math.round(100 * c.firstCorrect / c.positions.size) : 0;
+    const ending = result.typed ? 'Final accuracy: ' + result.acc + '%.' : 'No characters left in the passage at the end.';
+    note.textContent = c.attempts ? 'First-try accuracy: ' + first + '%. ' + ending + ' '
+      + c.corrected + ' corrected · ' + result.bad + ' left incorrect.' : '';
   }
   if (drill) {
     drill.hidden = !ranked.length;
     if (ranked.length) drill.setAttribute('aria-label', 'Practise the keys missed this run: ' + ranked.map(displayKey).join(', '));
     else drill.removeAttribute('aria-label');
   }
+  return ranked;
+}
+
+function coachNext(result, ranked) {
+  if (ranked.length) {
+    const names = ranked.map(displayKey).join(' · ');
+    return 'Try the focus drill for ' + names + ' and aim to hit ' + (ranked.length === 1 ? 'that key' : 'those keys') + ' correctly on the first try.';
+  }
+  if (!result.typed) return 'Try again and type a few words to see how your accuracy changes.';
+  if (S.coach.misses) return 'Try again at an even pace and check each highlighted word before moving on.';
+  return 'Try another passage a little faster and see if you can keep the same first-try accuracy.';
 }
 
 /* ---------- Passage selection ---------- */
@@ -317,10 +333,69 @@ function updateChars(start = 0, oldLength = 0) {
     }
     word.node.classList.toggle('word-miss', wrong);
   }
-  const cur = S.chars[S.spanAt[n] ?? (spanCount - 1)];
-  if (!cur) return;
-  const lh = parseFloat(getComputedStyle(view).lineHeight) || 44;
-  view.scrollTop = Math.max(0, cur.offsetTop - lh);        // keep the current line in the middle row
+  queueCaret();
+}
+
+// Leave the passage still until the next character leaves the visible lines.
+const afterLayout = fn => typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : fn();
+let caretQueued = false;
+function queueCaret() {
+  if (caretQueued) return;
+  caretQueued = true;
+  afterLayout(() => {
+    caretQueued = false;
+    const n = input.value.length, cur = S.chars[S.spanAt[n] ?? (S.chars.length - 1)];
+    if (!cur?.getBoundingClientRect || !view.getBoundingClientRect || !view.clientHeight) return;
+    const frame = view.getBoundingClientRect(), glyph = cur.getBoundingClientRect();
+    const top = glyph.top - frame.top, bottom = glyph.bottom - frame.top;
+    if (top >= -1 && bottom <= view.clientHeight + 1) return;
+    const line = parseFloat(getComputedStyle(view).lineHeight) || 44;
+    if (top < -1) view.scrollTop = Math.max(0, view.scrollTop - Math.ceil(-top / line) * line);
+    else if (bottom > view.clientHeight + 1) view.scrollTop += Math.ceil((bottom - view.clientHeight) / line) * line;
+  });
+}
+
+let padQueued = false;
+function queueKeyboardFit() {
+  if (padQueued) return;
+  padQueued = true;
+  afterLayout(() => {
+    padQueued = false;
+    if (document.activeElement !== input || input.readOnly || !typingPad?.getBoundingClientRect) return;
+    const vp = window.visualViewport;
+    if (!vp || (vp.height === window.innerHeight && !window.matchMedia?.('(pointer: coarse)').matches)) return;
+    const pad = typingPad.getBoundingClientRect(), top = vp.offsetTop + 12, bottom = vp.offsetTop + vp.height - 12;
+    const delta = pad.top < top ? pad.top - top : pad.bottom > bottom ? Math.min(pad.bottom - bottom, pad.top - top) : 0;
+    if (Math.abs(delta) > 2) window.scrollBy?.({ top: delta, behavior: 'instant' });
+  });
+}
+
+function focusTyping(reveal = false) {
+  if (input.readOnly) return;
+  if (document.activeElement !== input) input.focus({ preventScroll: true });
+  if (reveal) typingPad.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior() });
+  queueCaret();
+  queueKeyboardFit();
+}
+
+function installTypingFocus() {
+  input.addEventListener('focus', () => { queueCaret(); queueKeyboardFit(); });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(queueCaret).observe(view);
+  window.visualViewport?.addEventListener?.('resize', () => { queueCaret(); queueKeyboardFit(); });
+  const panel = $('studioLiveResults'), summary = panel?.querySelector?.('summary');
+  if (!summary) return;
+  let resume = false;
+  summary.addEventListener('pointerdown', event => {
+    resume = event.button === 0 && document.activeElement === input && S.status === 'running';
+    if (resume) event.preventDefault();     // keep the soft keyboard open during a quick glance
+  });
+  summary.addEventListener('pointercancel', () => { resume = false; });
+  summary.addEventListener('click', event => {
+    const restore = resume && event.detail > 0 && S.status === 'running';
+    resume = false;
+    if (restore) focusTyping();
+  });
+  panel.addEventListener('toggle', queueCaret);
 }
 
 function paintQuality() {
@@ -363,14 +438,15 @@ function syncUI() {
 }
 
 /* ---------- Test lifecycle ---------- */
-function reset(newText, focus = true) {
+function reset(newText, focus = true, reveal = false) {
   clearInterval(S.timer);
   S.status = 'idle'; S.elapsed = 0; S.previous = ''; S.last = null; S.coach = newCoach();
   if (newText || !S.text) S.text = buildText();
   input.value = ''; input.readOnly = false; input.maxLength = S.text.length;
   $('results').hidden = true;
+  view.scrollTop = 0;
   render(); updateChars(); paint();
-  if (focus) input.focus({ preventScroll: true });
+  if (focus) focusTyping(reveal);
 }
 
 function begin() {
@@ -434,22 +510,16 @@ function showResults() {
   $('rWpm').textContent = s.wpm; $('rAcc').textContent = s.acc + '%'; $('rOk').textContent = s.correct;
   $('rBad').textContent = s.bad; $('rTotal').textContent = s.typed; $('rTime').textContent = fmt(Math.round(S.elapsed));
   $('newBest').hidden = !isBest;
-  let msg = s.wpm < 20 ? 'A good start. Short, regular practice sessions will build speed quickly.'
-    : s.wpm < 40 ? 'Solid progress. Keep your eyes on the screen and aim for steady rhythm.'
-    : s.wpm < 60 ? 'Good speed, comfortable for everyday work.'
-    : s.wpm < 80 ? 'Fast typing. Well suited to office and programming work.'
-    : 'Excellent speed. Keep your accuracy high to stay efficient.';
-  if (s.acc < 90) msg += ' Your accuracy was under 90%, so slowing down slightly should raise your net speed.';
-  $('rMsg').textContent = msg;
+  const ranked = renderCoaching(s);
+  $('rMsg').textContent = coachNext(s, ranked);
   const okPct = s.typed ? s.correct / s.typed * 100 : 0;
   $('vizOk').style.width = okPct + '%'; $('vizBad').style.width = (s.typed ? 100 - okPct : 0) + '%';
   $('vizOkTxt').textContent = s.correct + ' correct, ' + s.bad + ' incorrect';
   $('vizBest').style.width = (best ? Math.min(100, s.wpm / best * 100) : 0) + '%';
   $('vizBestTxt').textContent = best ? 'This run: ' + s.wpm + ' WPM. Personal best: ' + best + ' WPM.' : 'No personal best yet (practice, drills and custom text do not count).';
   $('shareMsg').textContent = '';
-  renderCoaching();
   $('results').hidden = false; $('results').focus({ preventScroll: true });
-  $('results').scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
+  $('results').scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   syncUI(); renderHistory();
 }
 
@@ -493,10 +563,10 @@ document.addEventListener('click', e => {
   else if (b.dataset.dur) S.dur = +b.dataset.dur;
   else if (b.dataset.diff) S.diff = b.dataset.diff;
   else return;
-  syncUI(); reset(true);
+  syncUI(); reset(true, !b.closest('#studioOptions'));
 });
 $('restartBtn').addEventListener('click', () => reset(false));
-$('againBtn').addEventListener('click', () => reset(true));   // fresh random text each new attempt
+$('againBtn').addEventListener('click', () => reset(true, true, true));   // fresh random text each new attempt
 $('newBtn').addEventListener('click', () => reset(true));
 $('endBtn').addEventListener('click', () => { if (S.status === 'running') finish(false); });
 $('weakDrillBtn')?.addEventListener('click', () => {
@@ -505,14 +575,17 @@ $('weakDrillBtn')?.addEventListener('click', () => {
   if (!keys.length) return;
   S.mode = 'drill';
   S.drillKeys = keys;
-  syncUI(); reset(true); $('test').scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
+  syncUI(); reset(true, true, true);
 });
-$('startPractice').addEventListener('click', () => { S.mode = 'practice'; syncUI(); reset(true); $('test').scrollIntoView({ behavior: scrollBehavior() }); });
+$('startPractice').addEventListener('click', () => { S.mode = 'practice'; syncUI(); reset(true, true, true); });
 $('clearBtn').addEventListener('click', () => {
   if (!confirm('Erase all saved results and your personal best?')) return;
   store.del('history'); store.del('best'); syncUI(); renderHistory();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); reset(false); } });   // documented shortcut
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented || e.target?.closest?.('summary, #studioOptions, textarea, select, [contenteditable]')) return;
+  e.preventDefault(); reset(false);
+});   // Escape still restarts during typing, not while using a panel
 
 /* ---------- Theme and sound ---------- */
 function setTheme(t) {
@@ -562,5 +635,6 @@ const modeStat = document.querySelectorAll('.strip b')[2];
 if (modeStat) modeStat.dataset.count = '7';
 setTheme(store.get('theme', 'light'));
 setSound(store.get('sound', false) === true);
-syncUI(); renderHistory(); reset(true, window.matchMedia?.('(pointer: fine)').matches === true);
+installTypingFocus();
+syncUI(); renderHistory(); reset(true, false);
 })();
